@@ -5,6 +5,7 @@ import { memo } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import Animated, { FadeInDown, useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 
+import { Glass } from "@/components/Glass";
 import { Text } from "@/components/Text";
 import { WishlistHeart } from "@/components/WishlistHeart";
 import { useCart } from "@/features/cart/CartProvider";
@@ -38,11 +39,11 @@ function ProductCardView({ product, width, index = 0 }: { product: Product; widt
           />
           <WishlistHeart handle={product.slug} name={product.name} size={36} style={{ position: "absolute", right: 10, top: 10 }} />
           {product.badge ? (
-            <View style={[styles.badge, product.badge === "Sale" && { backgroundColor: colors.clay }]}>
+            <Glass tint="dark" intensity={40} style={[styles.badge, product.badge === "Sale" && styles.badgeSale]}>
               <Text variant="small" style={styles.badgeText}>
                 {product.badge.toUpperCase()}
               </Text>
-            </View>
+            </Glass>
           ) : null}
           {product.inStock && product.variantId && !isGift(product) ? (
             <Pressable
@@ -97,11 +98,11 @@ const styles = StyleSheet.create({
     position: "absolute",
     left: 10,
     top: 10,
-    backgroundColor: "rgba(26,44,22,0.78)",
     borderRadius: radius.pill,
-    paddingHorizontal: 10,
+    paddingHorizontal: 11,
     paddingVertical: 5,
   },
+  badgeSale: { backgroundColor: "rgba(191,98,61,0.82)" },
   badgeText: { color: colors.cream, fontSize: 10, letterSpacing: 1.2 },
   quickAdd: {
     position: "absolute",

@@ -3,6 +3,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
 import { type ColorValue, Platform, View } from "react-native";
 
+import { GlassTabBar } from "@/components/GlassTabBar";
 import { HeaderAvatar } from "@/components/HeaderAvatar";
 import { DynamicIsland } from "@/components/DynamicIsland";
 
@@ -24,6 +25,7 @@ export default function TabsLayout() {
   return (
     <View style={{ flex: 1 }}>
     <Tabs
+      tabBar={(props) => <GlassTabBar {...props} />}
       // A light tick on every tab press, as on a native tab bar.
       screenListeners={{ tabPress: () => void Haptics.selectionAsync() }}
       screenOptions={{

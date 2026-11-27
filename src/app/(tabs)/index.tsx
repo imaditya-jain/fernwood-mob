@@ -10,6 +10,7 @@ import { Button } from "@/components/Button";
 import { ProductCard } from "@/components/ProductCard";
 import { Text } from "@/components/Text";
 import { useBestSellers, useCollections } from "@/lib/shopify/hooks";
+import { useTabBarSpace } from "@/theme/useTabBarSpace";
 import { AVATAR_BAND } from "@/theme/layout";
 import { colors, fonts, radius, shadow } from "@/theme/tokens";
 
@@ -26,6 +27,7 @@ export default function HomeScreen() {
   const router = useRouter();
   const collections = useCollections();
   const bestSellers = useBestSellers();
+  const tabSpace = useTabBarSpace();
   const refreshing = collections.isRefetching || bestSellers.isRefetching;
   const refresh = () => {
     void collections.refetch();
@@ -34,7 +36,7 @@ export default function HomeScreen() {
   return (
     <ScrollView
       style={styles.screen}
-      contentContainerStyle={{ paddingBottom: 32 }}
+      contentContainerStyle={{ paddingBottom: tabSpace }}
       showsVerticalScrollIndicator={false}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.forest} />}
     >

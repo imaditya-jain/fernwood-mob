@@ -5,6 +5,7 @@ import Animated, { cancelAnimation, Easing, runOnJS, useAnimatedStyle, useShared
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
 
+import { TAB_BAR_HEIGHT, TAB_BAR_MARGIN } from "@/theme/layout";
 import { colors } from "@/theme/tokens";
 
 /** Where the shopper last touched the screen: the leaf starts there, so it leaves from the button they pressed. */
@@ -34,8 +35,9 @@ export function FlyLeafHost() {
   const progress = useSharedValue(0);
   const origin = useSharedValue({ x: 0, y: 0 });
 
-  const targetX = (width / TAB_COUNT) * (CART_TAB_INDEX + 0.5);
-  const targetY = height - insets.bottom - 34;
+  const barWidth = width - TAB_BAR_MARGIN * 2;
+  const targetX = TAB_BAR_MARGIN + (barWidth / TAB_COUNT) * (CART_TAB_INDEX + 0.5);
+  const targetY = height - insets.bottom - TAB_BAR_MARGIN - TAB_BAR_HEIGHT / 2;
 
   useEffect(() => {
     const start = () => {

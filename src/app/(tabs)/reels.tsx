@@ -10,6 +10,7 @@ import { useAuth } from "@/features/auth/AuthProvider";
 import { ReelItem } from "@/features/reels/ReelItem";
 import { useReelsFeed } from "@/features/reels/useReels";
 import { ApiError } from "@/lib/api";
+import { useTabBarSpace } from "@/theme/useTabBarSpace";
 import { AVATAR_BAND, SCREEN_PADDING } from "@/theme/layout";
 import { colors } from "@/theme/tokens";
 
@@ -46,6 +47,7 @@ function Message({ icon, title, text, action }: { icon: React.ComponentProps<typ
 
 export default function ReelsScreen() {
   const insets = useSafeAreaInsets();
+  const tabSpace = useTabBarSpace();
   const router = useRouter();
   const focused = useIsFocused();
   const { status } = useAuth();
@@ -109,7 +111,7 @@ export default function ReelsScreen() {
           onEndReached={() => feed.hasNextPage && !feed.isFetchingNextPage && void feed.fetchNextPage()}
           onEndReachedThreshold={1.5}
           renderItem={({ item }) => (
-            <ReelItem reel={item} height={height} active={focused && item.id === current} muted={muted} onToggleMute={toggleMute} bottomInset={0} topInset={insets.top} />
+            <ReelItem reel={item} height={height} active={focused && item.id === current} muted={muted} onToggleMute={toggleMute} bottomInset={tabSpace - 28} topInset={insets.top} />
           )}
         />
       ) : null}

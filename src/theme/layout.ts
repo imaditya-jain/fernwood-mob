@@ -5,3 +5,7 @@ export const AVATAR_BAND = 44;
 export const SCREEN_PADDING = 20;
 export const SECTION_GAP = 24;
 export const CARD_GAP = 14;
+
+/** The floating glass tab bar: its size, its distance from the screen edge, and the room scrolling content leaves for it. */
+export const TAB_BAR_HEIGHT = 66;
+export const TAB_BAR_MARGIN = 14;

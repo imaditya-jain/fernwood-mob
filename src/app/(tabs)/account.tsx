@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import * as WebBrowser from "expo-web-browser";
@@ -14,6 +15,7 @@ import { Text } from "@/components/Text";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { useUnreadCount } from "@/features/notifications/useUnreadCount";
 import { ApiError, apiRequest } from "@/lib/api";
+import { useTabBarSpace } from "@/theme/useTabBarSpace";
 import { AVATAR_BAND } from "@/theme/layout";
 import { colors, radius, shadow } from "@/theme/tokens";
 
@@ -38,6 +40,7 @@ export default function AccountScreen() {
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [creating, setCreating] = useState(false);
+  const tabSpace = useTabBarSpace();
   const client = useQueryClient();
   const privacy = useQuery({
     queryKey: ["reel-privacy"],
@@ -112,8 +115,8 @@ export default function AccountScreen() {
     <View style={[styles.screen, { paddingTop: insets.top + 12 + AVATAR_BAND }]}>
       {header}
       <CreateMenu visible={creating} onClose={() => setCreating(false)} />
-      <ScrollView contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
-        <View style={styles.profile}>
+      <ScrollView contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: tabSpace }} showsVerticalScrollIndicator={false}>
+        <LinearGradient colors={[colors.forestDeep, colors.forest, colors.moss]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.profile}>
           <Pressable accessibilityRole="button" accessibilityLabel="Create a post or reel" onPress={() => setCreating(true)}>
             <View style={styles.avatar}>
               <Text variant="title" style={{ color: colors.forest }}>
@@ -139,7 +142,7 @@ export default function AccountScreen() {
               {user.emailVerified ? "Verified" : "Not verified"}
             </Text>
           </View>
-        </View>
+        </LinearGradient>
 
         {!user.emailVerified ? (
           <View style={styles.notice}>
@@ -181,7 +184,9 @@ export default function AccountScreen() {
               onPress={row.onPress}
               style={[styles.row, index > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border }]}
             >
-              <Ionicons name={row.icon} size={22} color={colors.forest} />
+              <View style={styles.tile}>
+                <Ionicons name={row.icon} size={19} color={colors.forest} />
+              </View>
               <Text variant="body" style={{ flex: 1 }}>
                 {row.label}
               </Text>
@@ -212,10 +217,11 @@ export default function AccountScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.cream },
-  profile: { flexDirection: "row", alignItems: "center", gap: 14, backgroundColor: colors.forestDeep, borderRadius: radius.xl, padding: 18, ...shadow.card },
+  profile: { flexDirection: "row", alignItems: "center", gap: 14, borderRadius: radius.xl, padding: 20, ...shadow.card },
   avatar: { width: 54, height: 54, borderRadius: 27, backgroundColor: colors.cream, alignItems: "center", justifyContent: "center" },
   chip: { borderRadius: radius.pill, backgroundColor: "rgba(155,171,138,0.3)", paddingHorizontal: 10, paddingVertical: 4 },
   notice: { backgroundColor: colors.sageLight, borderRadius: radius.lg, padding: 16 },
-  card: { backgroundColor: colors.card, borderRadius: radius.lg, ...shadow.card },
-  row: { flexDirection: "row", alignItems: "center", gap: 14, padding: 18 },
+  card: { backgroundColor: colors.card, borderRadius: radius.xl, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, overflow: "hidden", ...shadow.soft },
+  row: { flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 14, paddingHorizontal: 16 },
+  tile: { width: 36, height: 36, borderRadius: 12, backgroundColor: colors.sageLight, alignItems: "center", justifyContent: "center" },
 });

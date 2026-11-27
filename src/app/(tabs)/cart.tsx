@@ -10,6 +10,7 @@ import { Button } from "@/components/Button";
 import { Text } from "@/components/Text";
 import { useCart } from "@/features/cart/CartProvider";
 import { MAX_LINE_QUANTITY } from "@/lib/cart";
+import { useTabBarSpace } from "@/theme/useTabBarSpace";
 import { AVATAR_BAND } from "@/theme/layout";
 import { colors, fonts, radius } from "@/theme/tokens";
 
@@ -19,6 +20,7 @@ const money = (amount: string, currency: string) =>
 export default function CartScreen() {
   const insets = useSafeAreaInsets();
   const { cart, busy, error, setQuantity, remove } = useCart();
+  const tabSpace = useTabBarSpace();
 
   if (!cart || cart.lines.length === 0) {
     return (
@@ -103,7 +105,7 @@ export default function CartScreen() {
           </Animated.View>
         ))}
       </ScrollView>
-      <View style={[styles.footer, { paddingBottom: 16 }]}>
+      <View style={[styles.footer, { paddingBottom: tabSpace }]}>
         {error ? (
           <Text accessibilityRole="alert" variant="small" style={{ color: "#f4b8a0", marginBottom: 8 }}>
             {error}

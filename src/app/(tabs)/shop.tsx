@@ -4,15 +4,20 @@ import { useLocalSearchParams } from "expo-router";
 import { FlatList, RefreshControl, ScrollView, StyleSheet, TextInput, View, Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import Animated, { FadeInDown } from "react-native-reanimated";
+import { CategoryChips } from "@/components/CategoryChips";
+import { Glass } from "@/components/Glass";
 import { ProductCard } from "@/components/ProductCard";
 import { ErrorState, Loading } from "@/components/QueryState";
 import { Text } from "@/components/Text";
 import { useProducts } from "@/lib/shopify/hooks";
+import { useTabBarSpace } from "@/theme/useTabBarSpace";
 import { AVATAR_BAND, CARD_GAP, SCREEN_PADDING } from "@/theme/layout";
-import { colors, fonts, radius } from "@/theme/tokens";
+import { colors, fonts, shadow } from "@/theme/tokens";
 
 export default function ShopScreen() {
   const insets = useSafeAreaInsets();
+  const tabSpace = useTabBarSpace();
   const { data, isPending, isError, refetch, isRefetching } = useProducts();
   const [query, setQuery] = useState("");
   const { focus } = useLocalSearchParams<{ focus?: string }>();
@@ -41,44 +46,31 @@ export default function ShopScreen() {
         <Text variant="display" style={{ marginTop: 4 }}>
           Shop all
         </Text>
-        <View style={styles.search}>
-          <Ionicons name="search" size={18} color={colors.muted} />
-          <TextInput
-            ref={inputRef}
-            value={query}
-            onChangeText={setQuery}
-            placeholder="Search plants, pots, tools"
-            placeholderTextColor={colors.muted}
-            accessibilityLabel="Search products"
-            returnKeyType="search"
-            style={styles.input}
-          />
-        </View>
+        <Animated.View entering={FadeInDown.delay(60).duration(420)}>
+          <Glass intensity={40} style={styles.search}>
+            <Ionicons name="search" size={20} color={colors.muted} />
+            <TextInput
+              ref={inputRef}
+              value={query}
+              onChangeText={setQuery}
+              placeholder="Search plants, pots, tools"
+              placeholderTextColor={colors.muted}
+              accessibilityLabel="Search products"
+              returnKeyType="search"
+              style={styles.input}
+            />
+            {query.length > 0 ? (
+              <Pressable accessibilityRole="button" accessibilityLabel="Clear search" hitSlop={10} onPress={() => setQuery("")}>
+                <Ionicons name="close-circle" size={20} color={colors.muted} />
+              </Pressable>
+            ) : null}
+          </Glass>
+        </Animated.View>
       </View>
       {categories.length > 0 ? (
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={{ flexGrow: 0, flexShrink: 0, height: 44, marginTop: 12 }}
-          contentContainerStyle={{ paddingHorizontal: 20, gap: 8 }}
-        >
-          {[null, ...categories].map((name) => {
-            const active = name === category;
-            return (
-              <Pressable
-                key={name ?? "all"}
-                accessibilityRole="button"
-                accessibilityState={{ selected: active }}
-                onPress={() => setCategory(name)}
-                style={[styles.chip, active && styles.chipActive]}
-              >
-                <Text variant="small" style={{ color: active ? colors.cream : colors.forest, fontFamily: fonts.bodyMedium }}>
-                  {name ?? "All"}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </ScrollView>
+        <Animated.View entering={FadeInDown.delay(120).duration(420)} style={{ marginTop: 16, marginBottom: 4 }}>
+          <CategoryChips names={categories} selected={category} onSelect={setCategory} />
+        </Animated.View>
       ) : null}
       {isPending ? (
         <Loading />
@@ -90,7 +82,7 @@ export default function ShopScreen() {
           keyExtractor={(item) => item.id}
           numColumns={2}
           columnWrapperStyle={{ gap: CARD_GAP }}
-          contentContainerStyle={{ padding: SCREEN_PADDING, gap: CARD_GAP, paddingBottom: 40 }}
+          contentContainerStyle={{ padding: SCREEN_PADDING, gap: CARD_GAP, paddingBottom: tabSpace }}
           showsVerticalScrollIndicator={false}
           initialNumToRender={8}
           maxToRenderPerBatch={8}
@@ -115,21 +107,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
-    marginTop: 14,
-    backgroundColor: colors.card,
-    borderRadius: radius.pill,
+    marginTop: 16,
+    borderRadius: 22,
     paddingHorizontal: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
+    ...shadow.soft,
   },
-  input: { flex: 1, minHeight: 48, fontFamily: fonts.body, fontSize: 15, color: colors.text },
-  chip: {
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.card,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-  },
-  chipActive: { backgroundColor: colors.forest, borderColor: colors.forest },
+  input: { flex: 1, minHeight: 52, fontFamily: fonts.body, fontSize: 16, color: colors.text },
 });
