@@ -11,6 +11,9 @@ export const REEL_LIMITS = {
 /** Shapes allowed, as width / height: 4:9 (tall) up to 16:9 (wide). 1:1, 4:5, 7:11 and 9:16 all fit. */
 export const REEL_ASPECT = { min: 0.44, max: 1.8 } as const;
 
+/** Photos may be any shape; only absurd slivers are refused. */
+export const PHOTO_ASPECT = { min: 0.2, max: 5 } as const;
+
 export const REEL_TOPICS = ["gardening", "home-planting", "landscaping"] as const;
 export type ReelTopic = (typeof REEL_TOPICS)[number];
 

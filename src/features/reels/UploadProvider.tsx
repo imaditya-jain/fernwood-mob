@@ -108,6 +108,8 @@ export function UploadProvider({ children }: { children: ReactNode }) {
         await apiRequest(`/api/reels/${created.id}/complete`, { method: "POST" });
         void client.invalidateQueries({ queryKey: ["reels"] });
         void client.invalidateQueries({ queryKey: ["reels-mine"] });
+        void client.invalidateQueries({ queryKey: ["reel-author"] });
+        void client.invalidateQueries({ queryKey: ["reel"] });
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
         setState((s) => ({ ...s, phase: "done", progress: 1, message: current.kind === "video" ? "Your reel is live. It disappears in 24 hours." : "Your post is live." }));
         hideTimer.current = setTimeout(() => setState(IDLE), 5000);

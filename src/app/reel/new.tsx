@@ -17,7 +17,7 @@ import { Text } from "@/components/Text";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { ApiError, apiRequest } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
-import { REEL_ASPECT, REEL_LIMITS, REEL_TOPIC_LABELS, REEL_TOPICS, type ReelTopic } from "@/lib/reels";
+import { PHOTO_ASPECT, REEL_ASPECT, REEL_LIMITS, REEL_TOPIC_LABELS, REEL_TOPICS, type ReelTopic } from "@/lib/reels";
 import { useUpload } from "@/features/reels/UploadProvider";
 import { ProductPicker } from "@/features/reels/ProductPicker";
 import { useProducts } from "@/lib/shopify/hooks";
@@ -46,12 +46,15 @@ async function fitImage(uri: string, aspectRatio: number): Promise<Picked> {
 }
 
 async function describe(asset: ImagePicker.ImagePickerAsset): Promise<Picked> {
-  const measured = asset.width > 0 && asset.height > 0 ? asset.width / asset.height : 0;
-  if (measured < REEL_ASPECT.min * 0.98 || measured > REEL_ASPECT.max * 1.02) {
-    throw new Error("Please choose a picture or video between 4:9 (tall) and 16:9 (wide). 1:1, 4:5, 7:11, 9:16 and 16:9 all work.");
+  const measured = asset.width > 0 && asset.height > 0 ? asset.width / asset.height : 1;
+  // Videos fill a vertical player, so they keep the 4:9 to 16:9 range. Photos can be any shape.
+  if (asset.type === "video" && (measured < REEL_ASPECT.min * 0.98 || measured > REEL_ASPECT.max * 1.02)) {
+    throw new Error("Please choose a video between 4:9 (tall) and 16:9 (wide). 1:1, 4:5, 7:11, 9:16 and 16:9 all work.");
   }
-  // Rounding noise on an exact 16:9 or 4:9 must not matter.
-  const aspectRatio = Math.min(REEL_ASPECT.max, Math.max(REEL_ASPECT.min, measured));
+  const aspectRatio =
+    asset.type === "video"
+      ? Math.min(REEL_ASPECT.max, Math.max(REEL_ASPECT.min, measured))
+      : Math.min(PHOTO_ASPECT.max, Math.max(PHOTO_ASPECT.min, measured));
   if (asset.type === "video") {
     const durationMs = Math.round(asset.duration ?? 0);
     if (durationMs <= 0) throw new Error("We couldn't read the length of that video.");

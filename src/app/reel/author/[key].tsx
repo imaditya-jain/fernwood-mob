@@ -1,8 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Image } from "expo-image";
-import { useLocalSearchParams, useRouter } from "expo-router";
-import { useState } from "react";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import { useCallback, useState } from "react";
 import { FlatList, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -50,6 +50,13 @@ export default function AuthorScreen() {
     getNextPageParam: (last) => last.nextCursor ?? undefined,
     enabled: status !== "loading" && Boolean(key),
   });
+  // Coming back to a profile (for example after posting) always shows the latest posts and counts.
+  const { refetch } = query;
+  useFocusEffect(
+    useCallback(() => {
+      void refetch();
+    }, [refetch]),
+  );
   const profile = query.data?.pages[0]?.profile;
   const reels = query.data?.pages.flatMap((page) => page.reels) ?? [];
   const followStatus = override ?? profile?.followStatus ?? "none";
