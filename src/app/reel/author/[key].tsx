@@ -7,6 +7,7 @@ import { FlatList, Pressable, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ErrorState, Loading } from "@/components/QueryState";
+import { BackButton } from "@/components/BackButton";
 import { Text } from "@/components/Text";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { FollowButton } from "@/features/reels/FollowButton";
@@ -53,9 +54,7 @@ export default function AuthorScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.cream, paddingTop: insets.top + 8 }}>
       <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 12, paddingBottom: 8 }}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Back" hitSlop={12} onPress={() => router.back()} style={{ padding: 8 }}>
-          <Ionicons name="chevron-back" size={26} color={colors.forest} />
-        </Pressable>
+        <BackButton />
         <Text variant="title" numberOfLines={1} style={{ flex: 1 }}>
           {profile?.name ?? "Profile"}
         </Text>

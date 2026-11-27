@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "@/components/Button";
 import { OrderProgress } from "@/components/OrderProgress";
 import { ErrorState, Loading } from "@/components/QueryState";
+import { BackButton } from "@/components/BackButton";
 import { Text } from "@/components/Text";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { ApiError, apiRequest } from "@/lib/api";
@@ -33,9 +34,7 @@ export default function OrderScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.cream, paddingTop: insets.top + 8 }}>
       <View style={styles.top}>
-        <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Go back" hitSlop={12}>
-          <Ionicons name="chevron-back" size={26} color={colors.forest} />
-        </Pressable>
+        <BackButton />
         <Text variant="title">{query.data ? `Order ${query.data.name}` : "Order"}</Text>
       </View>
       {query.isPending ? (
@@ -124,7 +123,7 @@ export default function OrderScreen() {
 const styles = StyleSheet.create({
   top: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16, paddingBottom: 8 },
   center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 32, gap: 12 },
-  card: { backgroundColor: colors.card, borderRadius: radius.lg, padding: 16, ...shadow.card },
+  card: { backgroundColor: colors.card, borderRadius: radius.xl, padding: 16, ...shadow.soft },
   line: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12 },
   thumb: { width: 60, height: 60, borderRadius: 12, backgroundColor: colors.sand },
   totals: { marginTop: 6, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border, paddingTop: 10, gap: 4 },

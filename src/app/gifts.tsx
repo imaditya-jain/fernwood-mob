@@ -6,6 +6,7 @@ import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ProductCard } from "@/components/ProductCard";
+import { BackButton } from "@/components/BackButton";
 import { Text } from "@/components/Text";
 import { FRESH_DELIVERY, OCCASIONS } from "@/lib/gift";
 import { fetchCollectionProducts } from "@/lib/shopify/catalog";
@@ -24,9 +25,7 @@ export default function GiftsScreen() {
 
   return (
     <ScrollView style={{ backgroundColor: colors.cream }} contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 40, paddingHorizontal: 16, gap: 18 }}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={() => router.back()} hitSlop={12} style={{ width: 44, height: 44, justifyContent: "center" }}>
-        <Ionicons name="chevron-back" size={26} color={colors.forest} />
-      </Pressable>
+      <BackButton />
       <View style={styles.hero}>
         <Text variant="eyebrow" style={{ color: colors.sage }}>Gifts & bouquets</Text>
         <Text variant="title" style={{ color: colors.cream, marginTop: 6 }}>Say it with flowers</Text>

@@ -21,6 +21,7 @@ import { Button } from "@/components/Button";
 import { ProductCard } from "@/components/ProductCard";
 import { Loading } from "@/components/QueryState";
 import { SignInPrompt } from "@/components/SignInPrompt";
+import { BackButton } from "@/components/BackButton";
 import { Text } from "@/components/Text";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { ApiError, apiRequest } from "@/lib/api";
@@ -280,9 +281,7 @@ export default function DoctorScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.cream }}>
       <View style={[styles.top, { paddingTop: insets.top + 8 }]}>
-        <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Go back" hitSlop={12}>
-          <Ionicons name="chevron-back" size={26} color={colors.cream} />
-        </Pressable>
+        <BackButton onDark />
         <Text variant="eyebrow" style={{ color: colors.sage }}>Plant Doctor</Text>
         <View style={{ width: 26 }} />
       </View>

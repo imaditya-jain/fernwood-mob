@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button } from "@/components/Button";
 import { ErrorState, Loading } from "@/components/QueryState";
+import { BackButton } from "@/components/BackButton";
 import { Text } from "@/components/Text";
 import { ApiError, apiRequest } from "@/lib/api";
 import type { FollowRequest } from "@/lib/reels";
@@ -29,9 +30,7 @@ export default function FollowRequestsScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.cream, paddingTop: insets.top + 8 }}>
       <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 12, paddingBottom: 8 }}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Back" hitSlop={12} onPress={() => router.back()} style={{ padding: 8 }}>
-          <Ionicons name="chevron-back" size={26} color={colors.forest} />
-        </Pressable>
+        <BackButton />
         <Text variant="title">Follow requests</Text>
       </View>
       {query.isPending ? (

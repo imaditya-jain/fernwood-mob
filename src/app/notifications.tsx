@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button } from "@/components/Button";
 import { ErrorState, Loading } from "@/components/QueryState";
+import { BackButton } from "@/components/BackButton";
 import { Text } from "@/components/Text";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { type NotificationItem as Item, useNotifications } from "@/features/notifications/useUnreadCount";
@@ -32,9 +33,7 @@ export default function NotificationsScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.cream, paddingTop: insets.top + 8 }}>
       <View style={styles.top}>
-        <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Go back" hitSlop={12}>
-          <Ionicons name="chevron-back" size={26} color={colors.forest} />
-        </Pressable>
+        <BackButton />
         <Text variant="title" style={{ flex: 1 }}>Order updates</Text>
         {query.data && query.data.unreadCount > 0 ? (
           <Pressable accessibilityRole="button" onPress={() => markRead.mutate({ all: true })}>
@@ -80,6 +79,6 @@ export default function NotificationsScreen() {
 const styles = StyleSheet.create({
   top: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16, paddingBottom: 8 },
   center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 32, gap: 12 },
-  item: { flexDirection: "row", alignItems: "flex-start", gap: 12, backgroundColor: colors.card, borderRadius: radius.lg, padding: 16, borderWidth: 1.5, borderColor: "transparent", ...shadow.card },
+  item: { flexDirection: "row", alignItems: "flex-start", gap: 12, backgroundColor: colors.card, borderRadius: radius.xl, padding: 16, borderWidth: 1.5, borderColor: "transparent", ...shadow.soft },
   dot: { width: 10, height: 10, borderRadius: 5, marginTop: 6 },
 });

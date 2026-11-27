@@ -8,6 +8,7 @@ import { Button } from "@/components/Button";
 import { ProductCard } from "@/components/ProductCard";
 import { ErrorState, Loading } from "@/components/QueryState";
 import { SignInPrompt } from "@/components/SignInPrompt";
+import { BackButton } from "@/components/BackButton";
 import { Text } from "@/components/Text";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { useWishlist } from "@/features/wishlist/WishlistProvider";
@@ -30,9 +31,7 @@ export default function WishlistScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.cream, paddingTop: insets.top + 8 }}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Back" hitSlop={12} onPress={() => router.back()} style={{ alignSelf: "flex-start", padding: 12, marginLeft: 8 }}>
-        <Ionicons name="chevron-back" size={26} color={colors.forest} />
-      </Pressable>
+      <BackButton />
       <View style={{ paddingHorizontal: SCREEN_PADDING, paddingBottom: 4 }}>
         <Text variant="eyebrow">Fernwood</Text>
         <Text variant="display" style={{ marginTop: 4 }}>

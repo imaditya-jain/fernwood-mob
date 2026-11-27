@@ -1,10 +1,12 @@
 import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import type { ReactNode } from "react";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { BackButton } from "@/components/BackButton";
 import { Text } from "@/components/Text";
 import { colors } from "@/theme/tokens";
 
@@ -20,10 +22,9 @@ export function AuthFrame({ eyebrow, title, intro, children }: { eyebrow: string
         contentContainerStyle={{ flexGrow: 1 }}
         showsVerticalScrollIndicator={false}
       >
-        <View style={{ paddingTop: insets.top + 12, paddingHorizontal: 24, paddingBottom: 36 }}>
-          <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Go back" hitSlop={12}>
-            <Ionicons name="chevron-back" size={26} color={colors.cream} />
-          </Pressable>
+        <LinearGradient colors={[colors.forestDeep, colors.forest, colors.moss]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ paddingTop: insets.top + 12, paddingHorizontal: 24, paddingBottom: 48, overflow: "hidden" }}>
+          <Ionicons name="leaf" size={220} color={colors.cream} style={{ position: "absolute", right: -50, top: 10, opacity: 0.07 }} />
+          <BackButton onDark />
           <Text variant="eyebrow" style={{ color: colors.sage, marginTop: 20 }}>
             {eyebrow}
           </Text>
@@ -35,14 +36,16 @@ export function AuthFrame({ eyebrow, title, intro, children }: { eyebrow: string
               {intro}
             </Text>
           ) : null}
-        </View>
+        </LinearGradient>
         <View
           style={{
             flex: 1,
             backgroundColor: colors.cream,
-            borderTopLeftRadius: 28,
-            borderTopRightRadius: 28,
+            borderTopLeftRadius: 36,
+            borderTopRightRadius: 36,
+            marginTop: -28,
             padding: 24,
+            paddingTop: 30,
             paddingBottom: insets.bottom + 24,
             gap: 16,
           }}

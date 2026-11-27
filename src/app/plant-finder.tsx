@@ -10,6 +10,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "@/components/Button";
 import { ErrorState, Loading } from "@/components/QueryState";
 import { SwipeDeck } from "@/components/SwipeDeck";
+import { BackButton } from "@/components/BackButton";
 import { Text } from "@/components/Text";
 import { WishlistHeart } from "@/components/WishlistHeart";
 import { formatPrice } from "@/lib/format";
@@ -74,9 +75,7 @@ export default function PlantFinderScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.cream }}>
       <View style={[styles.top, { paddingTop: insets.top + 8 }]}>
-        <Pressable onPress={step === "intro" ? () => router.back() : back} accessibilityRole="button" accessibilityLabel="Go back" hitSlop={12}>
-          <Ionicons name="chevron-back" size={26} color={colors.cream} />
-        </Pressable>
+        <BackButton onPress={step === "intro" ? () => router.back() : back} onDark />
         <Text variant="eyebrow" style={{ color: colors.sage }}>Plant Finder</Text>
         <View style={{ width: 26 }} />
       </View>

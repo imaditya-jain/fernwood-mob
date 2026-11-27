@@ -20,6 +20,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button } from "@/components/Button";
 import { ErrorState, Loading } from "@/components/QueryState";
+import { BackButton } from "@/components/BackButton";
 import { Text } from "@/components/Text";
 import { TextField } from "@/components/TextField";
 import { useCart } from "@/features/cart/CartProvider";
@@ -171,9 +172,7 @@ export default function GardenerScreen() {
         <View style={[styles.hero, { paddingTop: insets.top + 12 }]}>
           <Image source={{ uri: `${SITE}/images/promo-repotting.jpg` }} style={StyleSheet.absoluteFill} contentFit="cover" transition={300} />
           <LinearGradient colors={["rgba(26,44,22,0.78)", "rgba(26,44,22,0.62)", "rgba(26,44,22,0.95)"]} style={StyleSheet.absoluteFill} />
-          <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Go back" hitSlop={12}>
-            <Ionicons name="chevron-back" size={26} color={colors.cream} />
-          </Pressable>
+          <BackButton onDark />
           <Text variant="eyebrow" style={{ color: colors.sage, marginTop: 18 }}>Services</Text>
           <Text variant="display" style={{ color: colors.cream, marginTop: 6 }}>Gardener services</Text>
           <Text variant="body" style={{ color: colors.cream, opacity: 0.8, marginTop: 8 }}>

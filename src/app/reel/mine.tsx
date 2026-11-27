@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "@/components/Button";
 import { ErrorState, Loading } from "@/components/QueryState";
 import { SignInPrompt } from "@/components/SignInPrompt";
+import { BackButton } from "@/components/BackButton";
 import { Text } from "@/components/Text";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { ApiError, apiRequest } from "@/lib/api";
@@ -50,9 +51,7 @@ export default function MyReelsScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.cream, paddingTop: insets.top + 8 }}>
       <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 12, paddingBottom: 8 }}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Back" hitSlop={12} onPress={() => router.back()} style={{ padding: 8 }}>
-          <Ionicons name="chevron-back" size={26} color={colors.forest} />
-        </Pressable>
+        <BackButton />
         <Text variant="title">My reels</Text>
       </View>
       {status === "anonymous" ? (

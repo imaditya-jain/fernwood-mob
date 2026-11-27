@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button } from "@/components/Button";
 import { ErrorState, Loading } from "@/components/QueryState";
+import { BackButton } from "@/components/BackButton";
 import { Text } from "@/components/Text";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { ApiError, apiRequest } from "@/lib/api";
@@ -33,9 +34,7 @@ export default function OrdersScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.cream, paddingTop: insets.top + 8 }}>
       <View style={styles.top}>
-        <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Go back" hitSlop={12}>
-          <Ionicons name="chevron-back" size={26} color={colors.forest} />
-        </Pressable>
+        <BackButton />
         <Text variant="title">Your orders</Text>
       </View>
       {status === "anonymous" ? (
@@ -113,7 +112,7 @@ export default function OrdersScreen() {
 const styles = StyleSheet.create({
   top: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16, paddingBottom: 8 },
   center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 32, gap: 12 },
-  card: { backgroundColor: colors.card, borderRadius: radius.lg, overflow: "hidden", ...shadow.card },
+  card: { backgroundColor: colors.card, borderRadius: radius.xl, overflow: "hidden", ...shadow.soft },
   strip: { flexDirection: "row", justifyContent: "space-between", backgroundColor: colors.sageLight, padding: 14 },
   thumb: { width: 56, height: 56, borderRadius: 14, borderWidth: 3, borderColor: colors.card, backgroundColor: colors.sand },
 });
