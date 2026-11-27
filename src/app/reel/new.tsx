@@ -60,7 +60,7 @@ function VideoPreview({ uri }: { uri: string }) {
     p.muted = true;
     p.play();
   });
-  return <VideoView player={player} style={{ flex: 1 }} contentFit="cover" nativeControls={false} />;
+  return <VideoView player={player} style={{ width: "100%", height: "100%" }} contentFit="cover" nativeControls={false} surfaceType="textureView" />;
 }
 
 function ProductPicker({ selected, onChange, visible, onClose }: { selected: string[]; onChange: (handles: string[]) => void; visible: boolean; onClose: () => void }) {
@@ -183,7 +183,14 @@ export default function NewReelScreen() {
         { text: "OK", onPress: () => router.replace("/reel/mine") },
       ]);
     } catch (caught) {
-      setError(caught instanceof ApiError || caught instanceof Error ? caught.message : "Something went wrong. Please try again.");
+      const message =
+        caught instanceof ApiError && (caught.status === 404 || caught.code === "reels_not_configured")
+          ? "Reels aren't switched on for this server yet. Please try again later."
+          : caught instanceof ApiError || caught instanceof Error
+            ? caught.message
+            : "Something went wrong. Please try again.";
+      setError(message);
+      Alert.alert("Couldn't post your reel", message);
     } finally {
       setBusy("idle");
     }
