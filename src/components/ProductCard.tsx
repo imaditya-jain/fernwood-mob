@@ -14,7 +14,7 @@ import type { Product } from "@/lib/types";
 import { colors, radius, shadow } from "@/theme/tokens";
 
 function ProductCardView({ product, width, index = 0 }: { product: Product; width?: number; index?: number }) {
-  const { add, busy } = useCart();
+  const { add } = useCart();
   const router = useRouter();
   const press = useSharedValue(1);
   const pressStyle = useAnimatedStyle(() => ({ transform: [{ scale: press.value }] }));
@@ -48,9 +48,9 @@ function ProductCardView({ product, width, index = 0 }: { product: Product; widt
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={`Add to cart: ${product.name}`}
-              disabled={busy}
+              hitSlop={12}
               onPress={() => void add(product.variantId as string)}
-              style={[styles.quickAdd, busy && { opacity: 0.6 }]}
+              style={({ pressed }) => [styles.quickAdd, pressed && { transform: [{ scale: 0.9 }] }]}
             >
               <Ionicons name="add" size={22} color={colors.cream} />
             </Pressable>

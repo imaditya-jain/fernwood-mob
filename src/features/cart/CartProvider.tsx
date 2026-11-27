@@ -2,7 +2,7 @@ import * as Haptics from "expo-haptics";
 import * as SecureStore from "expo-secure-store";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
-import { launchLeaf } from "@/features/cart/FlyLeaf";
+import { cancelLeaf, launchLeaf } from "@/features/cart/FlyLeaf";
 import { type Cart, MAX_CART_LINES } from "@/lib/cart";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { addLine, CartError, createCart, type LineExtras, setBuyerEmail, fetchCart, removeLine, setLineQuantity } from "@/lib/shopify/cart";
@@ -118,21 +118,28 @@ export function CartProvider({ children }: { children: ReactNode }) {
     [adopt],
   );
 
+  // Adds run one after another, so tapping several products quickly never races on the same cart.
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
+
   const add = useCallback(
-    async (variantId: string, extras?: LineExtras) => {
+    (variantId: string, extras?: LineExtras) => {
       if ((cartRef.current?.lines.length ?? 0) >= MAX_CART_LINES) {
         setError("Your cart is full. Check out first, then add more.");
-        return false;
+        return Promise.resolve(false);
       }
-      const ok = await run(
-        (current) => (current ? addLine(current.id, variantId, 1, extras) : createCart(variantId, 1, extras)),
-        () => createCart(variantId, 1, extras),
-      );
-      if (ok) {
-        launchLeaf();
-        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      }
-      return ok;
+      // The leaf leaves at the touch, not after the network answers, so the tap feels instant.
+      launchLeaf();
+      const job = queue.current.then(async () => {
+        const ok = await run(
+          (current) => (current ? addLine(current.id, variantId, 1, extras) : createCart(variantId, 1, extras)),
+          () => createCart(variantId, 1, extras),
+        );
+        // The success buzz belongs to the leaf touching the cart tab (FlyLeaf), not to the network reply.
+        if (!ok) cancelLeaf();
+        return ok;
+      });
+      queue.current = job.catch(() => false);
+      return job;
     },
     [run],
   );

@@ -24,7 +24,7 @@ export default function ProductScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { data: product, isPending, isError, refetch } = useProduct(handle);
-  const { add, busy, error } = useCart();
+  const { add, error } = useCart();
   const [failed, setFailed] = useState(false);
   const gift = isGift(product ?? { category: "" });
   const bouquet = isBouquet(product ?? { category: "" });
@@ -107,7 +107,6 @@ export default function ProductScreen() {
         <Button
           label={product.inStock ? `Add to cart: ${product.name}` : "Sold out"}
           disabled={!product.inStock || !product.variantId}
-          loading={busy}
           onPress={async () => {
             if (!product.variantId) return;
             const attributes = gift ? giftForm.validate() : undefined;

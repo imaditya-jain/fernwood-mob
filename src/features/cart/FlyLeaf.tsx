@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useState } from "react";
 import { useWindowDimensions } from "react-native";
-import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import Animated, { cancelAnimation, Easing, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
 
@@ -15,6 +15,12 @@ const listeners = new Set<Listener>();
 
 /** Sends one small leaf from the last touch to the cart tab. Called after a product is really in the cart. */
 export const launchLeaf = () => listeners.forEach((listener) => listener());
+
+const cancelListeners = new Set<Listener>();
+/** The add failed: the leaf disappears instead of "arriving" at a cart that did not change. */
+export const cancelLeaf = () => cancelListeners.forEach((listener) => listener());
+
+const land = () => void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
 
 const SIZE = 26;
 const TAB_COUNT = 5;
@@ -40,13 +46,20 @@ export function FlyLeafHost() {
       progress.value = withTiming(1, { duration: 2600, easing: Easing.inOut(Easing.sin) }, (finished) => {
         if (finished) {
           runOnJS(setActive)(false);
-          runOnJS(Haptics.impactAsync)(Haptics.ImpactFeedbackStyle.Light);
+          // The buzz is the leaf touching the cart tab.
+          runOnJS(land)();
         }
       });
     };
+    const stop = () => {
+      cancelAnimation(progress);
+      setActive(false);
+    };
     listeners.add(start);
+    cancelListeners.add(stop);
     return () => {
       listeners.delete(start);
+      cancelListeners.delete(stop);
     };
   }, [active, origin, progress]);
 
