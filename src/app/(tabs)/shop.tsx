@@ -8,7 +8,7 @@ import { ProductCard } from "@/components/ProductCard";
 import { ErrorState, Loading } from "@/components/QueryState";
 import { Text } from "@/components/Text";
 import { useProducts } from "@/lib/shopify/hooks";
-import { AVATAR_BAND } from "@/theme/layout";
+import { AVATAR_BAND, CARD_GAP, SCREEN_PADDING } from "@/theme/layout";
 import { colors, fonts, radius } from "@/theme/tokens";
 
 export default function ShopScreen() {
@@ -89,8 +89,8 @@ export default function ShopScreen() {
           data={products}
           keyExtractor={(item) => item.id}
           numColumns={2}
-          columnWrapperStyle={{ gap: 14 }}
-          contentContainerStyle={{ padding: 20, gap: 14, paddingBottom: 40 }}
+          columnWrapperStyle={{ gap: CARD_GAP }}
+          contentContainerStyle={{ padding: SCREEN_PADDING, gap: CARD_GAP, paddingBottom: 40 }}
           showsVerticalScrollIndicator={false}
           initialNumToRender={8}
           maxToRenderPerBatch={8}
@@ -103,7 +103,7 @@ export default function ShopScreen() {
               <Text variant="small">Try another word or clear the filter.</Text>
             </View>
           }
-          renderItem={({ item }) => <ProductCard product={item} />}
+          renderItem={({ item, index }) => <ProductCard product={item} index={index} />}
         />
       )}
     </View>

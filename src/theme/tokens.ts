@@ -30,6 +30,14 @@ export const fonts = {
 } as const;
 
 export const shadow = {
+  /** Barely-there lift for cards sitting on the cream page. */
+  soft: {
+    shadowColor: "#1a2c16",
+    shadowOpacity: 0.07,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 2,
+  },
   card: {
     shadowColor: "#1a2c16",
     shadowOpacity: 0.08,

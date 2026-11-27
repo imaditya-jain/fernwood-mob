@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
-import { FlatList, RefreshControl, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { FlatList, Pressable, RefreshControl, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button } from "@/components/Button";
@@ -12,7 +13,7 @@ import { useAuth } from "@/features/auth/AuthProvider";
 import { useWishlist } from "@/features/wishlist/WishlistProvider";
 import { apiRequest } from "@/lib/api";
 import type { Product } from "@/lib/types";
-import { AVATAR_BAND } from "@/theme/layout";
+import { CARD_GAP, SCREEN_PADDING } from "@/theme/layout";
 import { colors } from "@/theme/tokens";
 
 export default function WishlistScreen() {
@@ -28,8 +29,11 @@ export default function WishlistScreen() {
   });
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.cream, paddingTop: insets.top + 12 + AVATAR_BAND }}>
-      <View style={{ paddingHorizontal: 20 }}>
+    <View style={{ flex: 1, backgroundColor: colors.cream, paddingTop: insets.top + 8 }}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Back" hitSlop={12} onPress={() => router.back()} style={{ alignSelf: "flex-start", padding: 12, marginLeft: 8 }}>
+        <Ionicons name="chevron-back" size={26} color={colors.forest} />
+      </Pressable>
+      <View style={{ paddingHorizontal: SCREEN_PADDING, paddingBottom: 4 }}>
         <Text variant="eyebrow">Fernwood</Text>
         <Text variant="display" style={{ marginTop: 4 }}>
           Wishlist
@@ -56,15 +60,15 @@ export default function WishlistScreen() {
           data={query.data}
           keyExtractor={(item) => item.id}
           numColumns={2}
-          columnWrapperStyle={{ gap: 14 }}
-          contentContainerStyle={{ padding: 20, gap: 14, paddingBottom: 40 }}
+          columnWrapperStyle={{ gap: CARD_GAP }}
+          contentContainerStyle={{ padding: SCREEN_PADDING, gap: CARD_GAP, paddingBottom: insets.bottom + 40 }}
           showsVerticalScrollIndicator={false}
           initialNumToRender={8}
           maxToRenderPerBatch={8}
           windowSize={7}
           removeClippedSubviews
           refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={() => void query.refetch()} tintColor={colors.forest} />}
-          renderItem={({ item }) => <ProductCard product={item} />}
+          renderItem={({ item, index }) => <ProductCard product={item} index={index} />}
         />
       )}
     </View>

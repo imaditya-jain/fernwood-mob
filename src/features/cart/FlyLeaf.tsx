@@ -1,0 +1,75 @@
+import { Ionicons } from "@expo/vector-icons";
+import { useEffect, useState } from "react";
+import { useWindowDimensions } from "react-native";
+import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import * as Haptics from "expo-haptics";
+
+import { colors } from "@/theme/tokens";
+
+/** Where the shopper last touched the screen: the leaf starts there, so it leaves from the button they pressed. */
+export const lastTouch = { x: 0, y: 0 };
+
+type Listener = () => void;
+const listeners = new Set<Listener>();
+
+/** Sends one small leaf from the last touch to the cart tab. Called after a product is really in the cart. */
+export const launchLeaf = () => listeners.forEach((listener) => listener());
+
+const SIZE = 26;
+const TAB_COUNT = 5;
+const CART_TAB_INDEX = 3;
+
+/** One leaf at a time: it flies in an arc to the cart tab, shrinking, then the tab gives a soft tap. */
+export function FlyLeafHost() {
+  const { width, height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const [active, setActive] = useState(false);
+  const progress = useSharedValue(0);
+  const origin = useSharedValue({ x: 0, y: 0 });
+
+  const targetX = (width / TAB_COUNT) * (CART_TAB_INDEX + 0.5);
+  const targetY = height - insets.bottom - 34;
+
+  useEffect(() => {
+    const start = () => {
+      if (active) return;
+      origin.value = { x: lastTouch.x, y: lastTouch.y };
+      progress.value = 0;
+      setActive(true);
+      progress.value = withTiming(1, { duration: 760, easing: Easing.inOut(Easing.cubic) }, (finished) => {
+        if (finished) {
+          runOnJS(setActive)(false);
+          runOnJS(Haptics.impactAsync)(Haptics.ImpactFeedbackStyle.Light);
+        }
+      });
+    };
+    listeners.add(start);
+    return () => {
+      listeners.delete(start);
+    };
+  }, [active, origin, progress]);
+
+  const style = useAnimatedStyle(() => {
+    const p = progress.value;
+    const x = origin.value.x + (targetX - origin.value.x) * p;
+    // A gentle arc: the leaf rises first, then drops into the tab.
+    const y = origin.value.y + (targetY - origin.value.y) * p - Math.sin(Math.PI * p) * 110;
+    return {
+      opacity: p < 0.88 ? 1 : 1 - (p - 0.88) / 0.12,
+      transform: [
+        { translateX: x - SIZE / 2 },
+        { translateY: y - SIZE / 2 },
+        { scale: 1.15 - 0.6 * p },
+        { rotate: `${p * 200 - 20}deg` },
+      ],
+    };
+  });
+
+  if (!active) return null;
+  return (
+    <Animated.View pointerEvents="none" style={[{ position: "absolute", top: 0, left: 0, zIndex: 100 }, style]}>
+      <Ionicons name="leaf" size={SIZE} color={colors.moss} />
+    </Animated.View>
+  );
+}

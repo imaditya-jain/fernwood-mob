@@ -97,7 +97,7 @@ export default function AccountScreen() {
       ? [{ icon: "person-add-outline" as const, label: (requests.data ?? 0) > 0 ? `Follow requests (${requests.data})` : "Follow requests", onPress: () => router.push("/reel/requests") }]
       : []),
     { icon: "receipt-outline", label: "Your orders", onPress: () => router.push("/orders") },
-    { icon: "heart-outline", label: "Your wishlist", onPress: () => router.navigate("/wishlist") },
+    { icon: "heart-outline", label: "Your wishlist", onPress: () => router.push("/wishlist") },
     { icon: "bag-outline", label: "Your cart", onPress: () => router.navigate("/cart") },
     { icon: "notifications-outline", label: unread > 0 ? `Order updates (${unread} new)` : "Order updates", onPress: () => router.push("/notifications") },
     { icon: "medkit-outline", label: "Plant Doctor", onPress: () => router.push("/doctor") },

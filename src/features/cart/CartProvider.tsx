@@ -2,6 +2,7 @@ import * as Haptics from "expo-haptics";
 import * as SecureStore from "expo-secure-store";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
+import { launchLeaf } from "@/features/cart/FlyLeaf";
 import { type Cart, MAX_CART_LINES } from "@/lib/cart";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { addLine, CartError, createCart, type LineExtras, setBuyerEmail, fetchCart, removeLine, setLineQuantity } from "@/lib/shopify/cart";
@@ -127,7 +128,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
         (current) => (current ? addLine(current.id, variantId, 1, extras) : createCart(variantId, 1, extras)),
         () => createCart(variantId, 1, extras),
       );
-      if (ok) void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      if (ok) {
+        launchLeaf();
+        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      }
       return ok;
     },
     [run],

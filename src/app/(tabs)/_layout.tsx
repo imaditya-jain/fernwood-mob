@@ -1,3 +1,4 @@
+import * as Haptics from "expo-haptics";
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
 import { type ColorValue, Platform, View } from "react-native";
@@ -23,6 +24,8 @@ export default function TabsLayout() {
   return (
     <View style={{ flex: 1 }}>
     <Tabs
+      // A light tick on every tab press, as on a native tab bar.
+      screenListeners={{ tabPress: () => void Haptics.selectionAsync() }}
       screenOptions={{
         headerShown: false,
         // Inactive tabs stop rendering, and switching tabs cross-fades instead of cutting.
@@ -50,8 +53,6 @@ export default function TabsLayout() {
           tabBarBadgeStyle: { backgroundColor: colors.clay, color: colors.cream, fontFamily: fonts.bodySemibold },
         }}
       />
-      {/* Wishlist left the tab bar to make room for Reels; it is one tap away in the island menu. */}
-      <Tabs.Screen name="wishlist" options={{ href: null }} />
       <Tabs.Screen name="account" options={tab("Account", "person-outline", "person")} />
     </Tabs>
     <HeaderAvatar />

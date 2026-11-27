@@ -21,6 +21,7 @@ import { AuthProvider } from "@/features/auth/AuthProvider";
 import { JungleIntro } from "@/features/intro/JungleIntro";
 import { prefetchStorefront } from "@/lib/shopify/prefetch";
 import { PushRegistration } from "@/features/push/PushRegistration";
+import { FlyLeafHost, lastTouch } from "@/features/cart/FlyLeaf";
 import { CartProvider } from "@/features/cart/CartProvider";
 import { WishlistProvider } from "@/features/wishlist/WishlistProvider";
 import { colors } from "@/theme/tokens";
@@ -72,6 +73,10 @@ export default function RootLayout() {
       <StatusBar style="dark" />
       <View
         style={{ flex: 1 }}
+        onTouchStartCapture={(event) => {
+          lastTouch.x = event.nativeEvent.pageX;
+          lastTouch.y = event.nativeEvent.pageY;
+        }}
         accessibilityElementsHidden={!introDone}
         importantForAccessibility={introDone ? "auto" : "no-hide-descendants"}
       >
@@ -94,6 +99,7 @@ export default function RootLayout() {
         <Stack.Screen name="wholesale" />
         <Stack.Screen name="contact" />
         <Stack.Screen name="notifications" />
+        <Stack.Screen name="wishlist" />
         <Stack.Screen name="reel/new" />
         <Stack.Screen name="reel/mine" />
         <Stack.Screen name="reel/requests" />
@@ -106,6 +112,7 @@ export default function RootLayout() {
         <Stack.Screen name="auth/register" />
         <Stack.Screen name="auth/forgot-password" />
       </Stack>
+      <FlyLeafHost />
       </View>
       </CartProvider>
       </WishlistProvider>
