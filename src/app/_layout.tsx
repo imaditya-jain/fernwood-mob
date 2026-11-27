@@ -102,6 +102,7 @@ export default function RootLayout() {
         <Stack.Screen name="wishlist" />
         <Stack.Screen name="reel/new" />
         <Stack.Screen name="reel/mine" />
+        <Stack.Screen name="reel/edit" />
         <Stack.Screen name="reel/requests" />
         <Stack.Screen name="reel/[id]" />
         <Stack.Screen name="reel/author/[key]" />

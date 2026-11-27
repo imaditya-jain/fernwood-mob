@@ -171,6 +171,7 @@ export function ReelItem({ reel, height, active, muted, onToggleMute, bottomInse
         <RailButton icon={liked ? "heart" : "heart-outline"} color={liked ? colors.clay : colors.cream} label={liked ? "Unlike" : "Like"} count={likes} onPress={toggleLike} />
         <RailButton icon="chatbubble-outline" label="Comments" count={comments} onPress={() => setShowComments(true)} />
         {reel.kind === "video" ? <RailButton icon={muted ? "volume-mute" : "volume-high"} label={muted ? "Turn sound on" : "Turn sound off"} onPress={onToggleMute} /> : null}
+        {reel.mine ? <RailButton icon="create-outline" label="Edit" onPress={() => router.push({ pathname: "/reel/edit", params: { id: reel.id } })} /> : null}
         <RailButton icon={reel.mine ? "trash-outline" : "flag-outline"} label={reel.mine ? "Delete reel" : "Report reel"} onPress={reel.mine ? remove : report} />
       </View>
 

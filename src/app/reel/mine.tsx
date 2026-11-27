@@ -93,6 +93,9 @@ export default function MyReelsScreen() {
                   {item.status === "approved" ? `${item.likes} likes · ${item.comments} comments${item.expiresAt ? ` · ${timeLeft(item.expiresAt)}` : ""}` : STATUS[item.status].note}
                 </Text>
               </View>
+              <Pressable accessibilityRole="button" accessibilityLabel="Edit" hitSlop={10} onPress={() => router.push({ pathname: "/reel/edit", params: { id: item.id } })} style={{ padding: 8 }}>
+                <Ionicons name="create-outline" size={22} color={colors.forest} />
+              </Pressable>
               <Pressable accessibilityRole="button" accessibilityLabel="Delete reel" hitSlop={10} onPress={() => confirmDelete(item.id)} style={{ padding: 8 }}>
                 <Ionicons name="trash-outline" size={22} color={colors.muted} />
               </Pressable>
