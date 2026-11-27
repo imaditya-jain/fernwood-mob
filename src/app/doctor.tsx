@@ -32,6 +32,7 @@ import {
   MAX_NOTES_LENGTH,
   PLANT_DOCTOR_DISCLAIMER,
 } from "@/lib/plant-doctor";
+import { useLayout } from "@/theme/responsive";
 import { colors, fonts, radius, shadow } from "@/theme/tokens";
 
 const HEALTH: Record<HealthLevel, { label: string; bg: string; fg: string }> = {
@@ -196,6 +197,7 @@ function Result({ record, onAgain }: { record: DiagnosisRecord; onAgain: () => v
 
 export default function DoctorScreen() {
   const insets = useSafeAreaInsets();
+  const { isTablet } = useLayout();
   const router = useRouter();
   const client = useQueryClient();
   const { status } = useAuth();
@@ -285,7 +287,7 @@ export default function DoctorScreen() {
         <Text variant="eyebrow" style={{ color: colors.sage }}>Plant Doctor</Text>
         <View style={{ width: 26 }} />
       </View>
-      <KeyboardAwareScrollView bottomOffset={96} contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 40, gap: 18 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+      <KeyboardAwareScrollView style={isTablet ? { width: "100%", maxWidth: 780, alignSelf: "center" } : undefined} bottomOffset={96} contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 40, gap: 18 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         {status === "loading" || (status === "authenticated" && history.isLoading) ? (
           <Loading />
         ) : status !== "authenticated" ? (

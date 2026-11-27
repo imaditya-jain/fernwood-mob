@@ -10,11 +10,16 @@ import { BackButton } from "@/components/BackButton";
 import { Text } from "@/components/Text";
 import { FRESH_DELIVERY, OCCASIONS } from "@/lib/gift";
 import { fetchCollectionProducts } from "@/lib/shopify/catalog";
+import { useLayout } from "@/theme/responsive";
 import { colors, radius } from "@/theme/tokens";
 
 export default function GiftsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { columns } = useLayout();
+  // Two cards across on phones, more as the screen widens.
+  const perRow = columns(180, 14, 16);
+  const cardWidth = `${(100 - 2 * (perRow - 1)) / perRow}%` as const;
   const [occasion, setOccasion] = useState<string | null>(null);
   const bouquets = useQuery({ queryKey: ["collection", "bouquets"], queryFn: () => fetchCollectionProducts("bouquets") });
   const gifts = useQuery({ queryKey: ["collection", "gifts"], queryFn: () => fetchCollectionProducts("gifts") });
@@ -24,7 +29,7 @@ export default function GiftsScreen() {
   );
 
   return (
-    <ScrollView style={{ backgroundColor: colors.cream }} contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 40, paddingHorizontal: 16, gap: 18 }}>
+    <ScrollView style={{ backgroundColor: colors.cream, width: "100%", maxWidth: 1100, alignSelf: "center" }} contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 40, paddingHorizontal: 16, gap: 18 }}>
       <BackButton />
       <View style={styles.hero}>
         <Text variant="eyebrow" style={{ color: colors.sage }}>Gifts & bouquets</Text>
@@ -50,7 +55,7 @@ export default function GiftsScreen() {
       {!bouquets.isLoading && shown.length === 0 ? <Text variant="small">No bouquets for this occasion yet.</Text> : null}
       <View style={styles.grid}>
         {shown.map((product) => (
-          <View key={product.id} style={{ width: "48%" }}>
+          <View key={product.id} style={{ width: cardWidth }}>
             <ProductCard product={product} />
           </View>
         ))}
@@ -61,7 +66,7 @@ export default function GiftsScreen() {
           <Text variant="title">Plant gifts</Text>
           <View style={styles.grid}>
             {(gifts.data ?? []).map((product) => (
-              <View key={product.id} style={{ width: "48%" }}>
+              <View key={product.id} style={{ width: cardWidth }}>
                 <ProductCard product={product} />
               </View>
             ))}

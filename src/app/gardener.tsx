@@ -25,6 +25,7 @@ import { Text } from "@/components/Text";
 import { TextField } from "@/components/TextField";
 import { useCart } from "@/features/cart/CartProvider";
 import { type Booking, bookingAttributes, bookingSchema, fetchGardenerService, GARDENER_CITIES, type GardenerService } from "@/lib/gardener";
+import { useLayout } from "@/theme/responsive";
 import { colors, fonts, radius, shadow } from "@/theme/tokens";
 
 const ONE_TIME = "one-time";
@@ -128,6 +129,7 @@ function Question({ q, a }: { q: string; a: string }) {
 
 export default function GardenerScreen() {
   const insets = useSafeAreaInsets();
+  const { isTablet } = useLayout();
   const router = useRouter();
   const { width: screenWidth } = useWindowDimensions();
   const cardWidth = Math.round(screenWidth * 0.78);
@@ -168,7 +170,7 @@ export default function GardenerScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.cream }}>
-      <KeyboardAwareScrollView bottomOffset={96} contentContainerStyle={{ paddingBottom: insets.bottom + 120 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+      <KeyboardAwareScrollView style={isTablet ? { width: "100%", maxWidth: 820, alignSelf: "center" } : undefined} bottomOffset={96} contentContainerStyle={{ paddingBottom: insets.bottom + 120 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <View style={[styles.hero, { paddingTop: insets.top + 12 }]}>
           <Image source={{ uri: `${SITE}/images/promo-repotting.jpg` }} style={StyleSheet.absoluteFill} contentFit="cover" transition={300} />
           <LinearGradient colors={["rgba(26,44,22,0.78)", "rgba(26,44,22,0.62)", "rgba(26,44,22,0.95)"]} style={StyleSheet.absoluteFill} />

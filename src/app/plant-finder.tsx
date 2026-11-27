@@ -28,6 +28,7 @@ import {
   type SizeId,
 } from "@/lib/plant-finder";
 import { useProducts } from "@/lib/shopify/hooks";
+import { useLayout } from "@/theme/responsive";
 import { colors, fonts, radius, shadow } from "@/theme/tokens";
 
 type Step = "intro" | "light" | "size" | "budget" | "swipe" | "result";
@@ -35,6 +36,7 @@ const ORDER: Step[] = ["intro", "light", "size", "budget", "swipe", "result"];
 
 export default function PlantFinderScreen() {
   const insets = useSafeAreaInsets();
+  const { isTablet } = useLayout();
   const router = useRouter();
   const { data, isPending, isError, refetch } = useProducts();
   const [step, setStep] = useState<Step>("intro");
@@ -83,7 +85,7 @@ export default function PlantFinderScreen() {
         <View style={[styles.progressBar, { width: `${progress}%` }]} />
       </View>
 
-      <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 32, flexGrow: 1 }} showsVerticalScrollIndicator={false}>
+      <ScrollView style={isTablet ? { width: "100%", maxWidth: 780, alignSelf: "center" } : undefined} contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 32, flexGrow: 1 }} showsVerticalScrollIndicator={false}>
         {isPending ? (
           <Loading />
         ) : isError ? (
