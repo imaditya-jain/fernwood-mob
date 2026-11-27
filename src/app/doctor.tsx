@@ -33,6 +33,7 @@ import {
   PLANT_DOCTOR_DISCLAIMER,
 } from "@/lib/plant-doctor";
 import { useLayout } from "@/theme/responsive";
+import { pullRefreshControl, usePullRefresh } from "@/lib/usePullRefresh";
 import { colors, fonts, radius, shadow } from "@/theme/tokens";
 
 const HEALTH: Record<HealthLevel, { label: string; bg: string; fg: string }> = {
@@ -199,6 +200,7 @@ function Result({ record, onAgain }: { record: DiagnosisRecord; onAgain: () => v
 
 export default function DoctorScreen() {
   const insets = useSafeAreaInsets();
+  const pull = usePullRefresh(() => history.refetch());
   const { isTablet, twoPane } = useLayout();
   const router = useRouter();
   const client = useQueryClient();
@@ -289,7 +291,7 @@ export default function DoctorScreen() {
         <Text variant="eyebrow" style={{ color: colors.sage }}>Plant Doctor</Text>
         <View style={{ width: 26 }} />
       </View>
-      <KeyboardAwareScrollView style={isTablet ? { width: "100%", maxWidth: twoPane ? 1100 : 780, alignSelf: "center" } : undefined} bottomOffset={96} contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 40, gap: 18 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+      <KeyboardAwareScrollView refreshControl={pullRefreshControl(pull)} style={isTablet ? { width: "100%", maxWidth: twoPane ? 1100 : 780, alignSelf: "center" } : undefined} bottomOffset={96} contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 40, gap: 18 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         {status === "loading" || (status === "authenticated" && history.isLoading) ? (
           <Loading />
         ) : status !== "authenticated" ? (

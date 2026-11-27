@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { FlatList, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -12,8 +12,9 @@ import { Text } from "@/components/Text";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { FollowButton } from "@/features/reels/FollowButton";
 import { readReels } from "@/features/reels/useReels";
-import type { AuthorProfile, FollowStatus, Reel } from "@/lib/reels";
+import { type AuthorProfile, type FollowStatus, type Reel, timeLeft } from "@/lib/reels";
 import { useLayout } from "@/theme/responsive";
+import { pullRefreshControl, usePullRefresh } from "@/lib/usePullRefresh";
 import { colors, radius } from "@/theme/tokens";
 
 type Page = { profile: AuthorProfile; reels: Reel[]; nextCursor: string | null };
@@ -23,7 +24,7 @@ const GAP = 3;
 function Stat({ value, label }: { value: number; label: string }) {
   return (
     <View style={{ alignItems: "center", flex: 1 }}>
-      <Text variant="title">{value}</Text>
+      <Text variant="title" style={{ fontSize: 20, lineHeight: 24 }}>{value}</Text>
       <Text variant="small">{label}</Text>
     </View>
   );
@@ -34,6 +35,7 @@ export default function AuthorScreen() {
   const { key } = useLocalSearchParams<{ key: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const pull = usePullRefresh(() => query.refetch());
   const layout = useLayout();
   // Phones: 3 across like Instagram; tablets: more, in a centered column.
   const COLUMNS = layout.sizeClass === "compact" ? 3 : layout.sizeClass === "medium" ? 4 : 5;
@@ -60,6 +62,9 @@ export default function AuthorScreen() {
   const profile = query.data?.pages[0]?.profile;
   const reels = query.data?.pages.flatMap((page) => page.reels) ?? [];
   const followStatus = override ?? profile?.followStatus ?? "none";
+  // Like Instagram: one tab for photo posts (they stay until deleted) and one for reels (only while their 24 hours last).
+  const [tab, setTab] = useState<"posts" | "reels">("posts");
+  const shown = useMemo(() => reels.filter((item) => (tab === "posts" ? item.kind === "image" : item.kind === "video")), [reels, tab]);
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.cream, paddingTop: insets.top + 8 }}>
@@ -74,10 +79,10 @@ export default function AuthorScreen() {
       ) : query.isError || !profile ? (
         <ErrorState onRetry={() => void query.refetch()} />
       ) : (
-        <FlatList
+        <FlatList refreshControl={pullRefreshControl(pull)}
           key={COLUMNS}
           style={{ alignSelf: "center", width }}
-          data={reels}
+          data={shown}
           keyExtractor={(item) => item.id}
           numColumns={COLUMNS}
           columnWrapperStyle={{ gap: GAP }}
@@ -87,30 +92,62 @@ export default function AuthorScreen() {
           windowSize={7}
           removeClippedSubviews
           ListHeaderComponent={
-            <View style={{ padding: 20, gap: 16 }}>
-              <View style={{ flexDirection: "row" }}>
-                <Stat value={profile.items} label="Posts" />
-                <Stat value={profile.followers} label="Followers" />
-                <Stat value={profile.following} label="Following" />
-              </View>
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-                <FollowButton onDark={false} authorKey={profile.key} status={followStatus} onChange={setOverride} />
-                {profile.isPrivate ? (
-                  <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                    <Ionicons name="lock-closed" size={16} color={colors.muted} />
-                    <Text variant="small">Private account</Text>
+            <View style={{ paddingTop: 8, gap: 16 }}>
+              <View style={{ paddingHorizontal: 20, gap: 16 }}>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 18 }}>
+                  <View style={{ width: 84, height: 84, borderRadius: 42, backgroundColor: colors.forest, alignItems: "center", justifyContent: "center", borderWidth: 3, borderColor: colors.sageLight }}>
+                    <Text variant="title" style={{ color: colors.cream, fontSize: 28 }}>
+                      {profile.name.split(" ").map((part) => part.charAt(0)).join("").slice(0, 2).toUpperCase()}
+                    </Text>
                   </View>
-                ) : null}
+                  <View style={{ flex: 1, flexDirection: "row" }}>
+                    <Stat value={profile.posts} label="Posts" />
+                    <Stat value={profile.reels} label="Reels" />
+                    <Stat value={profile.followers} label="Followers" />
+                    <Stat value={profile.following} label="Following" />
+                  </View>
+                </View>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+                  <FollowButton onDark={false} authorKey={profile.key} status={followStatus} onChange={setOverride} />
+                  {profile.isPrivate ? (
+                    <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                      <Ionicons name="lock-closed" size={16} color={colors.muted} />
+                      <Text variant="small">Private account</Text>
+                    </View>
+                  ) : null}
+                </View>
+              </View>
+              <View style={{ flexDirection: "row", borderBottomWidth: 1, borderBottomColor: colors.border }}>
+                {(
+                  [
+                    { id: "posts", icon: "grid-outline", label: `Posts ${profile.posts}` },
+                    { id: "reels", icon: "play-circle-outline", label: `Reels ${profile.reels}` },
+                  ] as const
+                ).map((option) => {
+                  const on = tab === option.id;
+                  return (
+                    <Pressable
+                      key={option.id}
+                      accessibilityRole="tab"
+                      accessibilityState={{ selected: on }}
+                      accessibilityLabel={option.label}
+                      onPress={() => setTab(option.id)}
+                      style={{ flex: 1, minHeight: 48, alignItems: "center", justifyContent: "center", borderBottomWidth: 2, borderBottomColor: on ? colors.forest : "transparent" }}
+                    >
+                      <Ionicons name={option.icon} size={24} color={on ? colors.forest : colors.muted} />
+                    </Pressable>
+                  );
+                })}
               </View>
             </View>
           }
           ListEmptyComponent={
             <View style={{ padding: 32, alignItems: "center", gap: 8 }}>
               <Text variant="title" style={{ textAlign: "center" }}>
-                {profile.canView ? "Nothing here yet" : "This account is private"}
+                {!profile.canView ? "This account is private" : tab === "posts" ? "No posts yet" : "No reels right now"}
               </Text>
               <Text variant="small" style={{ textAlign: "center" }}>
-                {profile.canView ? "Posts stay up; reels last 24 hours." : "Follow this account to see its posts and reels once they accept."}
+                {!profile.canView ? "Follow this account to see its posts and reels once they accept." : tab === "posts" ? "Photo posts stay here until they are deleted." : "Reels last 24 hours, then they disappear."}
               </Text>
             </View>
           }
@@ -124,7 +161,14 @@ export default function AuthorScreen() {
               {item.kind === "image" ? (
                 <Image source={{ uri: item.mediaUrl }} style={{ width: "100%", height: "100%" }} contentFit="cover" recyclingKey={item.id} />
               ) : (
-                <Ionicons name="play-circle" size={36} color={colors.forest} />
+                <View style={{ alignItems: "center", gap: 6 }}>
+                  <Ionicons name="play-circle" size={40} color={colors.forest} />
+                  {item.expiresAt ? (
+                    <Text variant="small" style={{ color: colors.forest, fontSize: 11 }}>
+                      {timeLeft(item.expiresAt)?.replace("Disappears in ", "") ?? ""} left
+                    </Text>
+                  ) : null}
+                </View>
               )}
               {item.format === "reel" ? (
                 <View style={{ position: "absolute", top: 6, right: 6 }}>

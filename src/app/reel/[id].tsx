@@ -39,7 +39,7 @@ export default function ReelScreen() {
           </Text>
         </View>
       ) : height > 0 ? (
-        <ReelItem reel={query.data} height={height} active muted={muted} onToggleMute={() => setMuted((m) => !m)} bottomInset={insets.bottom} topInset={insets.top + 44} />
+        <ReelItem reel={query.data} height={height} active muted={muted} onToggleMute={() => setMuted((m) => !m)} bottomInset={insets.bottom} topInset={insets.top + 44} onDeleted={() => router.back()} />
       ) : null}
       <Pressable
         accessibilityRole="button"

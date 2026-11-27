@@ -11,12 +11,14 @@ import { Page } from "@/components/Page";
 import { Text } from "@/components/Text";
 import { ApiError, apiRequest } from "@/lib/api";
 import type { FollowRequest } from "@/lib/reels";
+import { pullRefreshControl, usePullRefresh } from "@/lib/usePullRefresh";
 import { colors, radius } from "@/theme/tokens";
 
 /** People waiting for this private account to let them follow. Only the account owner ever sees these. */
 export default function FollowRequestsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const pull = usePullRefresh(() => query.refetch());
   const client = useQueryClient();
   const query = useQuery({
     queryKey: ["follow-requests"],
@@ -47,7 +49,7 @@ export default function FollowRequestsScreen() {
           </Text>
         </View>
       ) : (
-        <FlatList
+        <FlatList refreshControl={pullRefreshControl(pull)}
           data={query.data}
           keyExtractor={(item) => item.key}
           contentContainerStyle={{ padding: 20, gap: 12, paddingBottom: insets.bottom + 32 }}

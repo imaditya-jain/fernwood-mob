@@ -65,7 +65,7 @@ function VideoLayer({ url, active, muted }: { url: string; active: boolean; mute
 
 const absolute = { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 } as const;
 
-export function ReelItem({ reel, height, active, muted, onToggleMute, bottomInset, topInset }: { reel: Reel; height: number; active: boolean; muted: boolean; onToggleMute: () => void; bottomInset: number; topInset: number }) {
+export function ReelItem({ reel, height, active, muted, onToggleMute, bottomInset, topInset, onDeleted }: { reel: Reel; height: number; active: boolean; muted: boolean; onToggleMute: () => void; bottomInset: number; topInset: number; onDeleted?: () => void }) {
   const client = useQueryClient();
   const router = useRouter();
   const { status: auth } = useAuth();
@@ -119,7 +119,15 @@ export function ReelItem({ reel, height, active, muted, onToggleMute, bottomInse
         style: "destructive",
         onPress: () => {
           apiRequest<void>(`/api/reels/${reel.id}`, { method: "DELETE" })
-            .then(() => client.invalidateQueries({ queryKey: ["reels"] }))
+            .then(() =>
+              Promise.all([
+                client.invalidateQueries({ queryKey: ["reels"] }),
+                client.invalidateQueries({ queryKey: ["reels-mine"] }),
+                client.invalidateQueries({ queryKey: ["reel-author"] }),
+                client.invalidateQueries({ queryKey: ["reel"] }),
+              ]),
+            )
+            .then(() => onDeleted?.())
             .catch((error: unknown) => Alert.alert("Couldn't delete", error instanceof ApiError ? error.message : "Please try again."));
         },
       },

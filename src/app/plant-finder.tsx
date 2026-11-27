@@ -29,6 +29,7 @@ import {
 } from "@/lib/plant-finder";
 import { useProducts } from "@/lib/shopify/hooks";
 import { useLayout } from "@/theme/responsive";
+import { pullRefreshControl, usePullRefresh } from "@/lib/usePullRefresh";
 import { colors, fonts, radius, shadow } from "@/theme/tokens";
 
 type Step = "intro" | "light" | "size" | "budget" | "swipe" | "result";
@@ -36,6 +37,7 @@ const ORDER: Step[] = ["intro", "light", "size", "budget", "swipe", "result"];
 
 export default function PlantFinderScreen() {
   const insets = useSafeAreaInsets();
+  const pull = usePullRefresh(() => refetch());
   const { isTablet, twoPane } = useLayout();
   const router = useRouter();
   const { data, isPending, isError, refetch } = useProducts();
@@ -85,7 +87,7 @@ export default function PlantFinderScreen() {
         <View style={[styles.progressBar, { width: `${progress}%` }]} />
       </View>
 
-      <ScrollView style={isTablet ? { width: "100%", maxWidth: twoPane ? 1100 : 780, alignSelf: "center" } : undefined} contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 32, flexGrow: 1 }} showsVerticalScrollIndicator={false}>
+      <ScrollView refreshControl={pullRefreshControl(pull)} style={isTablet ? { width: "100%", maxWidth: twoPane ? 1100 : 780, alignSelf: "center" } : undefined} contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 32, flexGrow: 1 }} showsVerticalScrollIndicator={false}>
         {isPending ? (
           <Loading />
         ) : isError ? (

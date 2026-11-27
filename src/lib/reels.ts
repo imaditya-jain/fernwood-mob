@@ -73,6 +73,10 @@ export type AuthorProfile = {
   followers: number;
   following: number;
   items: number;
+  /** Photo posts (they stay until deleted). */
+  posts: number;
+  /** Reels still inside their 24 hours. */
+  reels: number;
   followStatus: FollowStatus;
   canView: boolean;
 };

@@ -16,6 +16,7 @@ import { useAuth } from "@/features/auth/AuthProvider";
 import { ApiError, apiRequest } from "@/lib/api";
 import { useTabBarSpace } from "@/theme/useTabBarSpace";
 import { AVATAR_BAND } from "@/theme/layout";
+import { pullRefreshControl, usePullRefresh } from "@/lib/usePullRefresh";
 import { colors, radius, shadow } from "@/theme/tokens";
 
 const SITE = process.env.EXPO_PUBLIC_API_URL ?? "";
@@ -33,8 +34,9 @@ type Row = { icon: React.ComponentProps<typeof Ionicons>["name"]; label: string;
 
 export default function AccountScreen() {
   const insets = useSafeAreaInsets();
+  const pull = usePullRefresh(() => reloadUser(), () => privacy.refetch(), () => requests.refetch(), () => client.invalidateQueries({ queryKey: ["notifications"] }));
   const router = useRouter();
-  const { status, user, logout, logoutEverywhere } = useAuth();
+  const { status, user, logout, logoutEverywhere, reloadUser } = useAuth();
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const tabSpace = useTabBarSpace();
@@ -105,7 +107,13 @@ export default function AccountScreen() {
     <View style={[styles.screen, { paddingTop: insets.top + 12 + AVATAR_BAND }]}>
       <Page maxWidth={720}>
       {header}
-      <ScrollView contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: tabSpace }} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: tabSpace }} refreshControl={pullRefreshControl(pull)} showsVerticalScrollIndicator={false}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Open your profile"
+          disabled={!privacy.data}
+          onPress={() => privacy.data && router.push({ pathname: "/reel/author/[key]", params: { key: privacy.data.key } })}
+        >
         <LinearGradient colors={[colors.forestDeep, colors.forest, colors.moss]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.profile}>
           <View style={styles.avatar}>
             <Text variant="title" style={{ color: colors.forest }}>
@@ -127,6 +135,7 @@ export default function AccountScreen() {
             </Text>
           </View>
         </LinearGradient>
+        </Pressable>
 
         {!user.emailVerified ? (
           <View style={styles.notice}>

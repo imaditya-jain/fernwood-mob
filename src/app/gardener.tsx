@@ -26,6 +26,7 @@ import { TextField } from "@/components/TextField";
 import { useCart } from "@/features/cart/CartProvider";
 import { type Booking, bookingAttributes, bookingSchema, fetchGardenerService, GARDENER_CITIES, type GardenerService } from "@/lib/gardener";
 import { useLayout } from "@/theme/responsive";
+import { pullRefreshControl, usePullRefresh } from "@/lib/usePullRefresh";
 import { colors, fonts, radius, shadow } from "@/theme/tokens";
 
 const ONE_TIME = "one-time";
@@ -129,6 +130,7 @@ function Question({ q, a }: { q: string; a: string }) {
 
 export default function GardenerScreen() {
   const insets = useSafeAreaInsets();
+  const pull = usePullRefresh(() => query.refetch());
   const { twoPane, width } = useLayout();
   const router = useRouter();
   const { width: screenWidth } = useWindowDimensions();
@@ -205,7 +207,7 @@ export default function GardenerScreen() {
   return (
     <View style={{ flex: 1, flexDirection: twoPane ? "row" : "column", backgroundColor: colors.cream }}>
       {twoPane ? <View style={{ width: Math.round(width * 0.42) }}>{heroPane}</View> : null}
-      <KeyboardAwareScrollView style={{ flex: 1 }} bottomOffset={96} contentContainerStyle={{ paddingBottom: insets.bottom + 120, paddingTop: twoPane ? insets.top + 12 : 0 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+      <KeyboardAwareScrollView style={{ flex: 1 }} bottomOffset={96} refreshControl={pullRefreshControl(pull)} contentContainerStyle={{ paddingBottom: insets.bottom + 120, paddingTop: twoPane ? insets.top + 12 : 0 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         {twoPane ? null : heroPane}
         {stepsRow}
         {query.isPending ? (

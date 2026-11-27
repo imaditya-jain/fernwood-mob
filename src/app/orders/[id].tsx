@@ -15,6 +15,7 @@ import { Text } from "@/components/Text";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { ApiError, apiRequest } from "@/lib/api";
 import { formatDate, formatMoney, type OrderDetail } from "@/lib/orders";
+import { pullRefreshControl, usePullRefresh } from "@/lib/usePullRefresh";
 import { colors, radius, shadow } from "@/theme/tokens";
 
 const safeUrl = (value?: string) => (value && /^https:\/\//i.test(value) ? value : null);
@@ -22,6 +23,7 @@ const safeUrl = (value?: string) => (value && /^https:\/\//i.test(value) ? value
 export default function OrderScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
+  const pull = usePullRefresh(() => query.refetch());
   const router = useRouter();
   const { status } = useAuth();
   const query = useQuery({
@@ -49,7 +51,7 @@ export default function OrderScreen() {
       ) : query.isError ? (
         <ErrorState onRetry={() => void query.refetch()} />
       ) : (
-        <ScrollView contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 48 }} showsVerticalScrollIndicator={false}>
+        <ScrollView contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 48 }} refreshControl={pullRefreshControl(pull)} showsVerticalScrollIndicator={false}>
           <View style={styles.card}>
             <Text variant="small">Placed {formatDate(query.data.processedAt)}</Text>
             <View style={{ marginTop: 14 }}>

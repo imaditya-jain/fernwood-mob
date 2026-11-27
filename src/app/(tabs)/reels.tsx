@@ -13,6 +13,7 @@ import { ApiError } from "@/lib/api";
 import { useLayout } from "@/theme/responsive";
 import { useTabBarSpace } from "@/theme/useTabBarSpace";
 import { AVATAR_BAND, SCREEN_PADDING } from "@/theme/layout";
+import { pullRefreshControl, usePullRefresh } from "@/lib/usePullRefresh";
 import { colors } from "@/theme/tokens";
 
 type Viewable = { item: unknown; isViewable: boolean };
@@ -57,6 +58,7 @@ export default function ReelsScreen() {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [muted, setMuted] = useState(false);
   const feed = useReelsFeed(null);
+  const pull = usePullRefresh(() => feed.refetch());
   const reels = feed.data?.pages.flatMap((page) => page.reels) ?? [];
 
   const onViewable = useCallback(({ viewableItems }: { viewableItems: Viewable[] }) => {
@@ -96,7 +98,7 @@ export default function ReelsScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.forestDeep }} onLayout={(event) => setHeight(Math.round(event.nativeEvent.layout.height))}>
       {height > 0 ? (
-        <FlatList
+        <FlatList refreshControl={pullRefreshControl(pull)}
           style={isTablet ? { width: Math.min(contentWidth, Math.round(height * 0.62)), alignSelf: "center" } : undefined}
           data={reels}
           keyExtractor={(item) => item.id}

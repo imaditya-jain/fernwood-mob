@@ -14,6 +14,7 @@ import { MAX_LINE_QUANTITY } from "@/lib/cart";
 import { useLayout } from "@/theme/responsive";
 import { useTabBarSpace } from "@/theme/useTabBarSpace";
 import { AVATAR_BAND } from "@/theme/layout";
+import { pullRefreshControl, usePullRefresh } from "@/lib/usePullRefresh";
 import { colors, fonts, radius } from "@/theme/tokens";
 
 const money = (amount: string, currency: string) =>
@@ -21,7 +22,8 @@ const money = (amount: string, currency: string) =>
 
 export default function CartScreen() {
   const insets = useSafeAreaInsets();
-  const { cart, busy, error, setQuantity, remove } = useCart();
+  const pull = usePullRefresh(() => refresh());
+  const { cart, busy, error, setQuantity, remove, refresh } = useCart();
   const tabSpace = useTabBarSpace();
   const { twoPane } = useLayout();
 
@@ -50,7 +52,7 @@ export default function CartScreen() {
         Your cart
       </Text>
       <View style={{ flex: 1, flexDirection: twoPane ? "row" : "column" }}>
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 20, gap: 14, paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 20, gap: 14, paddingBottom: 24 }} refreshControl={pullRefreshControl(pull)} showsVerticalScrollIndicator={false}>
         {cart.lines.map((line) => (
           <Animated.View
             key={line.id}

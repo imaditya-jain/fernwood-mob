@@ -19,6 +19,8 @@ type CartState = {
   setQuantity: (lineId: string, quantity: number) => Promise<void>;
   remove: (lineId: string) => Promise<void>;
   clearError: () => void;
+  /** Reloads the cart from Shopify (pull to refresh): prices and stock are always current. */
+  refresh: () => Promise<void>;
 };
 
 const CartContext = createContext<CartState | null>(null);
@@ -144,6 +146,17 @@ export function CartProvider({ children }: { children: ReactNode }) {
     [run],
   );
 
+  const refresh = useCallback(async () => {
+    const id = cartRef.current?.id;
+    if (!id) return;
+    try {
+      const loaded = await fetchCart(id);
+      if (loaded) setCart(loaded);
+    } catch {
+      // Offline: keep showing the cart we have.
+    }
+  }, []);
+
   const setQuantity = useCallback(
     async (lineId: string, quantity: number) => {
       await run(async (current) => (current ? setLineQuantity(current.id, lineId, quantity) : null));
@@ -163,8 +176,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo<CartState>(
-    () => ({ cart, busy, error, add, setQuantity, remove, clearError: () => setError(null) }),
-    [cart, busy, error, add, setQuantity, remove],
+    () => ({ cart, busy, error, add, setQuantity, remove, refresh, clearError: () => setError(null) }),
+    [cart, busy, error, add, setQuantity, remove, refresh],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

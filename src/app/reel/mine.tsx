@@ -39,6 +39,7 @@ export default function MyReelsScreen() {
     onSuccess: () => {
       void client.invalidateQueries({ queryKey: ["reels-mine"] });
       void client.invalidateQueries({ queryKey: ["reels"] });
+      void client.invalidateQueries({ queryKey: ["reel-author"] });
     },
     onError: (error) => Alert.alert("Couldn't delete", error instanceof ApiError ? error.message : "Please try again."),
   });

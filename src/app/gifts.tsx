@@ -11,11 +11,13 @@ import { Text } from "@/components/Text";
 import { FRESH_DELIVERY, OCCASIONS } from "@/lib/gift";
 import { fetchCollectionProducts } from "@/lib/shopify/catalog";
 import { useLayout } from "@/theme/responsive";
+import { pullRefreshControl, usePullRefresh } from "@/lib/usePullRefresh";
 import { colors, radius } from "@/theme/tokens";
 
 export default function GiftsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const pull = usePullRefresh(() => bouquets.refetch(), () => gifts.refetch());
   const { columns } = useLayout();
   // Two cards across on phones, more as the screen widens.
   const perRow = columns(180, 14, 16, false);
@@ -29,7 +31,7 @@ export default function GiftsScreen() {
   );
 
   return (
-    <ScrollView style={{ backgroundColor: colors.cream, width: "100%", maxWidth: 1100, alignSelf: "center" }} contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 40, paddingHorizontal: 16, gap: 18 }}>
+    <ScrollView style={{ backgroundColor: colors.cream, width: "100%", maxWidth: 1100, alignSelf: "center" }} refreshControl={pullRefreshControl(pull)} contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 40, paddingHorizontal: 16, gap: 18 }}>
       <BackButton />
       <View style={styles.hero}>
         <Text variant="eyebrow" style={{ color: colors.sage }}>Gifts & bouquets</Text>

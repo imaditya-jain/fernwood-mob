@@ -15,6 +15,7 @@ import { ApiError, apiRequest } from "@/lib/api";
 import { type Reel, REEL_LIMITS, REEL_TOPIC_LABELS, REEL_TOPICS, type ReelTopic } from "@/lib/reels";
 import { useProducts } from "@/lib/shopify/hooks";
 import { SCREEN_PADDING } from "@/theme/layout";
+import { pullRefreshControl, usePullRefresh } from "@/lib/usePullRefresh";
 import { colors, fonts, radius } from "@/theme/tokens";
 
 /** Change the caption, topic or linked products of your own post or reel. The picture or video stays as posted. */
@@ -22,6 +23,7 @@ export default function EditReelScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const pull = usePullRefresh(() => query.refetch());
   const client = useQueryClient();
   const { data: catalogue } = useProducts();
   const query = useQuery({
@@ -50,6 +52,7 @@ export default function EditReelScreen() {
       void client.invalidateQueries({ queryKey: ["reels"] });
       void client.invalidateQueries({ queryKey: ["reels-mine"] });
       void client.invalidateQueries({ queryKey: ["reel"] });
+      void client.invalidateQueries({ queryKey: ["reel-author"] });
       router.back();
     },
     onError: (error) => {
@@ -72,7 +75,7 @@ export default function EditReelScreen() {
       ) : query.isError ? (
         <ErrorState onRetry={() => void query.refetch()} />
       ) : (
-        <ScrollView contentContainerStyle={{ padding: SCREEN_PADDING, gap: 20, paddingBottom: insets.bottom + 40 }} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={{ padding: SCREEN_PADDING, gap: 20, paddingBottom: insets.bottom + 40 }} refreshControl={pullRefreshControl(pull)} keyboardShouldPersistTaps="handled">
           <View style={{ gap: 8 }}>
             <Text variant="small" style={{ fontWeight: "600", color: colors.forest }}>
               What is it about?

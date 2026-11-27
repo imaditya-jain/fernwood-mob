@@ -19,12 +19,14 @@ import { formatPrice } from "@/lib/format";
 import { useCart } from "@/features/cart/CartProvider";
 import { useProduct } from "@/lib/shopify/hooks";
 import { useLayout } from "@/theme/responsive";
+import { pullRefreshControl, usePullRefresh } from "@/lib/usePullRefresh";
 import { colors, radius, shadow } from "@/theme/tokens";
 
 export default function ProductScreen() {
   const { handle } = useLocalSearchParams<{ handle: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const pull = usePullRefresh(() => refetch());
   const { data: product, isPending, isError, refetch } = useProduct(handle);
   const { add, error } = useCart();
   const { twoPane, width: windowWidth } = useLayout();
@@ -81,7 +83,7 @@ export default function ProductScreen() {
         </View>
       ) : null}
       <View style={{ flex: 1 }}>
-      <KeyboardAwareScrollView bottomOffset={120} contentContainerStyle={{ paddingBottom: 160 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+      <KeyboardAwareScrollView bottomOffset={120} refreshControl={pullRefreshControl(pull)} contentContainerStyle={{ paddingBottom: 160 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         {twoPane ? null : picture}
         <Animated.View entering={FadeInDown.duration(500)} style={[styles.sheet, twoPane && { marginTop: 0, padding: 36, paddingTop: insets.top + 48, maxWidth: 640 }]}>
           <Text variant="eyebrow">{product.category}</Text>
