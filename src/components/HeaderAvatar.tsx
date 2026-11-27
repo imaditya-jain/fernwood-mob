@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CreateMenu } from "@/components/CreateMenu";
 import { Text } from "@/components/Text";
 import { useAuth } from "@/features/auth/AuthProvider";
+import { useLayout } from "@/theme/responsive";
 import { colors } from "@/theme/tokens";
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
@@ -19,6 +20,7 @@ const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 export function HeaderAvatar() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { railWidth } = useLayout();
   const { user, status } = useAuth();
   const [creating, setCreating] = useState(false);
   const scale = useSharedValue(1);
@@ -29,7 +31,7 @@ export function HeaderAvatar() {
 
   return (
     <>
-      <View style={{ position: "absolute", top: insets.top + 8, left: 16, width: 36, height: 36, zIndex: 30 }}>
+      <View style={{ position: "absolute", top: insets.top + 8, left: 16 + railWidth, width: 36, height: 36, zIndex: 30 }}>
         <AnimatedPressable
           accessibilityRole="button"
           accessibilityLabel="Your account"

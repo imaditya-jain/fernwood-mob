@@ -14,6 +14,8 @@ import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
+import * as ScreenOrientation from "expo-screen-orientation";
+import { useWindowDimensions } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 
@@ -40,6 +42,13 @@ export default function RootLayout() {
     WorkSans_500Medium,
     WorkSans_600SemiBold,
   });
+
+  // Phones stay upright; tablets rotate freely and get their own wide layouts.
+  const { width: windowWidth, height: windowHeight } = useWindowDimensions();
+  const isTablet = Math.min(windowWidth, windowHeight) >= 600;
+  useEffect(() => {
+    void (isTablet ? ScreenOrientation.unlockAsync() : ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP));
+  }, [isTablet]);
 
   const [introDone, setIntroDone] = useState(false);
   const [introReady, setIntroReady] = useState(false);

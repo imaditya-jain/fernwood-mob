@@ -12,6 +12,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button } from "@/components/Button";
 import { SignInPrompt } from "@/components/SignInPrompt";
+import { Page } from "@/components/Page";
 import { Text } from "@/components/Text";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { ApiError, apiRequest } from "@/lib/api";
@@ -162,6 +163,7 @@ export default function NewReelScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.cream, paddingTop: insets.top + 8 }}>
+      <Page maxWidth={680}>
       <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 12, paddingBottom: 4 }}>
         <Pressable accessibilityRole="button" accessibilityLabel="Back" hitSlop={12} onPress={() => router.back()} style={{ padding: 8 }}>
           <Ionicons name="chevron-back" size={26} color={colors.forest} />
@@ -272,6 +274,7 @@ export default function NewReelScreen() {
         </Text>
       </ScrollView>
       <ProductPicker selected={handles} onChange={setHandles} visible={showProducts} onClose={() => setShowProducts(false)} />
+      </Page>
     </View>
   );
 }

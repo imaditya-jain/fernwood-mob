@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "@/components/Button";
 import { ErrorState, Loading } from "@/components/QueryState";
 import { BackButton } from "@/components/BackButton";
+import { Page } from "@/components/Page";
 import { Text } from "@/components/Text";
 import { ApiError, apiRequest } from "@/lib/api";
 import type { FollowRequest } from "@/lib/reels";
@@ -29,6 +30,7 @@ export default function FollowRequestsScreen() {
   });
   return (
     <View style={{ flex: 1, backgroundColor: colors.cream, paddingTop: insets.top + 8 }}>
+      <Page maxWidth={640}>
       <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 12, paddingBottom: 8 }}>
         <BackButton />
         <Text variant="title">Follow requests</Text>
@@ -64,6 +66,7 @@ export default function FollowRequestsScreen() {
           )}
         />
       )}
+      </Page>
     </View>
   );
 }

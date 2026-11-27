@@ -3,7 +3,7 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { Image } from "expo-image";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
-import { FlatList, Pressable, View, useWindowDimensions } from "react-native";
+import { FlatList, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ErrorState, Loading } from "@/components/QueryState";
@@ -13,11 +13,11 @@ import { useAuth } from "@/features/auth/AuthProvider";
 import { FollowButton } from "@/features/reels/FollowButton";
 import { readReels } from "@/features/reels/useReels";
 import type { AuthorProfile, FollowStatus, Reel } from "@/lib/reels";
+import { useLayout } from "@/theme/responsive";
 import { colors, radius } from "@/theme/tokens";
 
 type Page = { profile: AuthorProfile; reels: Reel[]; nextCursor: string | null };
 
-const COLUMNS = 3;
 const GAP = 3;
 
 function Stat({ value, label }: { value: number; label: string }) {
@@ -34,7 +34,10 @@ export default function AuthorScreen() {
   const { key } = useLocalSearchParams<{ key: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const layout = useLayout();
+  // Phones: 3 across like Instagram; tablets: more, in a centered column.
+  const COLUMNS = layout.sizeClass === "compact" ? 3 : layout.sizeClass === "medium" ? 4 : 5;
+  const width = Math.min(layout.contentWidth, 960);
   const { status } = useAuth();
   const signedIn = status === "authenticated";
   const [override, setOverride] = useState<FollowStatus | null>(null);
@@ -65,6 +68,8 @@ export default function AuthorScreen() {
         <ErrorState onRetry={() => void query.refetch()} />
       ) : (
         <FlatList
+          key={COLUMNS}
+          style={{ alignSelf: "center", width }}
           data={reels}
           keyExtractor={(item) => item.id}
           numColumns={COLUMNS}

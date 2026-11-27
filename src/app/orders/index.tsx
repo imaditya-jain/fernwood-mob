@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "@/components/Button";
 import { ErrorState, Loading } from "@/components/QueryState";
 import { BackButton } from "@/components/BackButton";
+import { Page } from "@/components/Page";
 import { Text } from "@/components/Text";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { ApiError, apiRequest } from "@/lib/api";
@@ -33,6 +34,7 @@ export default function OrdersScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.cream, paddingTop: insets.top + 8 }}>
+      <Page maxWidth={760}>
       <View style={styles.top}>
         <BackButton />
         <Text variant="title">Your orders</Text>
@@ -105,6 +107,7 @@ export default function OrdersScreen() {
           )}
         />
       )}
+      </Page>
     </View>
   );
 }

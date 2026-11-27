@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BackButton } from "@/components/BackButton";
 import { Button } from "@/components/Button";
 import { ErrorState, Loading } from "@/components/QueryState";
+import { Page } from "@/components/Page";
 import { Text } from "@/components/Text";
 import { ProductPicker } from "@/features/reels/ProductPicker";
 import { ApiError, apiRequest } from "@/lib/api";
@@ -61,6 +62,7 @@ export default function EditReelScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.cream, paddingTop: insets.top + 8 }}>
+      <Page maxWidth={680}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 12, paddingBottom: 8 }}>
         <BackButton />
         <Text variant="title">Edit {query.data?.format === "reel" ? "reel" : "post"}</Text>
@@ -136,6 +138,7 @@ export default function EditReelScreen() {
         </ScrollView>
       )}
       <ProductPicker selected={handles} onChange={setHandles} visible={picking} onClose={() => setPicking(false)} />
+      </Page>
     </View>
   );
 }

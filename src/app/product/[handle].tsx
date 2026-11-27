@@ -18,6 +18,7 @@ import { isBouquet, isGift } from "@/lib/gift";
 import { formatPrice } from "@/lib/format";
 import { useCart } from "@/features/cart/CartProvider";
 import { useProduct } from "@/lib/shopify/hooks";
+import { useLayout } from "@/theme/responsive";
 import { colors, radius, shadow } from "@/theme/tokens";
 
 export default function ProductScreen() {
@@ -26,6 +27,7 @@ export default function ProductScreen() {
   const insets = useSafeAreaInsets();
   const { data: product, isPending, isError, refetch } = useProduct(handle);
   const { add, error } = useCart();
+  const { twoPane, contentWidth } = useLayout();
   const [failed, setFailed] = useState(false);
   const gift = isGift(product ?? { category: "" });
   const bouquet = isBouquet(product ?? { category: "" });
@@ -47,14 +49,12 @@ export default function ProductScreen() {
     { label: "Availability", value: product.inStock ? "In stock" : "Sold out", icon: "cube-outline" as const },
   ];
 
-  return (
-    <View style={{ flex: 1, backgroundColor: colors.cream }}>
-      <Stack.Screen options={{ headerShown: false }} />
-      <KeyboardAwareScrollView bottomOffset={120} contentContainerStyle={{ paddingBottom: 160 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+  // Wide screens: the picture fills the left pane for the full height and the details scroll beside it.
+  const picture = (
         <View>
           <Image
             source={{ uri: product.image }}
-            style={styles.image}
+            style={twoPane ? { width: "100%", height: "100%" } : styles.image}
             contentFit="cover"
             transition={300}
           />
@@ -70,7 +70,20 @@ export default function ProductScreen() {
             </Glass>
           </Pressable>
         </View>
-        <Animated.View entering={FadeInDown.duration(500)} style={styles.sheet}>
+  );
+
+  return (
+    <View style={{ flex: 1, flexDirection: twoPane ? "row" : "column", backgroundColor: colors.cream }}>
+      <Stack.Screen options={{ headerShown: false }} />
+      {twoPane ? (
+        <View style={{ width: Math.round(contentWidth * 0.46), backgroundColor: colors.sand }}>
+          <View style={{ flex: 1 }}>{picture}</View>
+        </View>
+      ) : null}
+      <View style={{ flex: 1 }}>
+      <KeyboardAwareScrollView bottomOffset={120} contentContainerStyle={{ paddingBottom: 160 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+        {twoPane ? null : picture}
+        <Animated.View entering={FadeInDown.duration(500)} style={[styles.sheet, twoPane && { marginTop: 0, padding: 36, paddingTop: insets.top + 48, maxWidth: 640 }]}>
           <Text variant="eyebrow">{product.category}</Text>
           <Text variant="display" style={{ marginTop: 6, fontSize: 32, lineHeight: 36 }}>
             {product.name}
@@ -133,6 +146,7 @@ export default function ProductScreen() {
           </View>
         </View>
       </Glass>
+      </View>
     </View>
   );
 }

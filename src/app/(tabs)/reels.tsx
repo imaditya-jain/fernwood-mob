@@ -10,6 +10,7 @@ import { useAuth } from "@/features/auth/AuthProvider";
 import { ReelItem } from "@/features/reels/ReelItem";
 import { useReelsFeed } from "@/features/reels/useReels";
 import { ApiError } from "@/lib/api";
+import { useLayout } from "@/theme/responsive";
 import { useTabBarSpace } from "@/theme/useTabBarSpace";
 import { AVATAR_BAND, SCREEN_PADDING } from "@/theme/layout";
 import { colors } from "@/theme/tokens";
@@ -48,6 +49,7 @@ function Message({ icon, title, text, action }: { icon: React.ComponentProps<typ
 export default function ReelsScreen() {
   const insets = useSafeAreaInsets();
   const tabSpace = useTabBarSpace();
+  const { isTablet, contentWidth } = useLayout();
   const router = useRouter();
   const focused = useIsFocused();
   const { status } = useAuth();
@@ -95,6 +97,7 @@ export default function ReelsScreen() {
     <View style={{ flex: 1, backgroundColor: colors.forestDeep }} onLayout={(event) => setHeight(Math.round(event.nativeEvent.layout.height))}>
       {height > 0 ? (
         <FlatList
+          style={isTablet ? { width: Math.min(contentWidth, Math.round(height * 0.62)), alignSelf: "center" } : undefined}
           data={reels}
           keyExtractor={(item) => item.id}
           pagingEnabled
@@ -111,7 +114,7 @@ export default function ReelsScreen() {
           onEndReached={() => feed.hasNextPage && !feed.isFetchingNextPage && void feed.fetchNextPage()}
           onEndReachedThreshold={1.5}
           renderItem={({ item }) => (
-            <ReelItem reel={item} height={height} active={focused && item.id === current} muted={muted} onToggleMute={toggleMute} bottomInset={tabSpace - 28} topInset={insets.top} />
+            <ReelItem reel={item} height={height} active={focused && item.id === current} muted={muted} onToggleMute={toggleMute} bottomInset={isTablet ? 28 : tabSpace - 28} topInset={insets.top} />
           )}
         />
       ) : null}

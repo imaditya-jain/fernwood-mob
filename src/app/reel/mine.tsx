@@ -9,6 +9,7 @@ import { Button } from "@/components/Button";
 import { ErrorState, Loading } from "@/components/QueryState";
 import { SignInPrompt } from "@/components/SignInPrompt";
 import { BackButton } from "@/components/BackButton";
+import { Page } from "@/components/Page";
 import { Text } from "@/components/Text";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { ApiError, apiRequest } from "@/lib/api";
@@ -50,6 +51,7 @@ export default function MyReelsScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.cream, paddingTop: insets.top + 8 }}>
+      <Page maxWidth={720}>
       <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 12, paddingBottom: 8 }}>
         <BackButton />
         <Text variant="title">My reels</Text>
@@ -103,6 +105,7 @@ export default function MyReelsScreen() {
           )}
         />
       )}
+      </Page>
     </View>
   );
 }

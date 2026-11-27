@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
-import { FlatList, Pressable, RefreshControl, StyleSheet, View, useWindowDimensions } from "react-native";
+import { FlatList, Pressable, RefreshControl, StyleSheet, View } from "react-native";
 import Animated, {
   Extrapolation,
   FadeInDown,
@@ -22,11 +22,10 @@ import { timeOfDayGreeting } from "@/features/intro/greeting";
 import { useBestSellers, useCollections } from "@/lib/shopify/hooks";
 import { AVATAR_BAND, CARD_GAP, SCREEN_PADDING, SECTION_GAP } from "@/theme/layout";
 import { colors, fonts, radius, shadow } from "@/theme/tokens";
+import { useLayout } from "@/theme/responsive";
 import { useTabBarSpace } from "@/theme/useTabBarSpace";
 
 const HERO = "https://fernwood-ruby.vercel.app/images/hero-plants.jpg";
-const HERO_HEIGHT = 520;
-const CARD_W = 210;
 
 const ACTIONS = [
   { href: "/plant-finder", icon: "sparkles-outline", label: "Plant finder" },
@@ -60,7 +59,10 @@ function SectionHeader({ eyebrow, title, action }: { eyebrow?: string; title: st
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { width } = useWindowDimensions();
+  const { isTablet } = useLayout();
+  // Tablets: a shorter, wider hero and larger cards, so the page reads as a tablet design, not a stretched phone.
+  const HERO_HEIGHT = isTablet ? 400 : 520;
+  const CARD_W = isTablet ? 250 : 210;
   const { user } = useAuth();
   const collections = useCollections();
   const bestSellers = useBestSellers();
@@ -102,17 +104,17 @@ export default function HomeScreen() {
       onScroll={onScroll}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.forest} />}
     >
-      <View style={styles.hero}>
+      <View style={[styles.hero, { height: HERO_HEIGHT }]}>
         <Animated.View style={[StyleSheet.absoluteFill, heroImage]}>
           <Image source={{ uri: HERO }} style={StyleSheet.absoluteFill} contentFit="cover" transition={400} />
         </Animated.View>
         <LinearGradient colors={["rgba(26,44,22,0.45)", "rgba(26,44,22,0.1)", "rgba(26,44,22,0.88)"]} locations={[0, 0.35, 1]} style={StyleSheet.absoluteFill} />
-        <Animated.View style={[styles.heroText, { paddingTop: insets.top + AVATAR_BAND + 16 }, heroText]}>
+        <Animated.View style={[styles.heroText, { paddingTop: insets.top + AVATAR_BAND + 16 }, isTablet && { paddingHorizontal: 48, paddingBottom: 48 }, heroText]}>
           <Animated.View entering={FadeInDown.duration(700).springify().damping(20)}>
             <Text variant="eyebrow" style={{ color: colors.sage }}>
               {first ? `${timeOfDayGreeting()}, ${first}` : "Nursery-grown · delivered with care"}
             </Text>
-            <Text variant="display" style={{ color: colors.cream, marginTop: 10, fontSize: 46, lineHeight: 50 }}>
+            <Text variant="display" style={{ color: colors.cream, marginTop: 10, fontSize: isTablet ? 64 : 46, lineHeight: isTablet ? 68 : 50 }}>
               Let&apos;s go{"\n"}green.
             </Text>
           </Animated.View>
@@ -126,7 +128,7 @@ export default function HomeScreen() {
           keyExtractor={(item) => item.href}
           showsHorizontalScrollIndicator={false}
           style={{ marginTop: SECTION_GAP }}
-          contentContainerStyle={{ paddingHorizontal: SCREEN_PADDING, gap: 12 }}
+          contentContainerStyle={{ paddingHorizontal: SCREEN_PADDING, gap: isTablet ? 28 : 12, flexGrow: 1, justifyContent: isTablet ? "center" : "flex-start" }}
           renderItem={({ item }) => (
             <Pressable accessibilityRole="button" accessibilityLabel={item.label} onPress={() => router.push(item.href)} style={({ pressed }) => [styles.action, pressed && { transform: [{ scale: 0.95 }] }]}>
               <View style={styles.actionIcon}>
@@ -228,7 +230,7 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.cream },
-  hero: { height: HERO_HEIGHT, justifyContent: "flex-end", overflow: "hidden", borderBottomLeftRadius: 36, borderBottomRightRadius: 36 },
+  hero: { justifyContent: "flex-end", overflow: "hidden", borderBottomLeftRadius: 36, borderBottomRightRadius: 36 },
   heroText: { paddingHorizontal: SCREEN_PADDING, paddingBottom: 36, flex: 1, justifyContent: "flex-end" },
   search: { flexDirection: "row", alignItems: "center", gap: 10, borderRadius: 24, paddingLeft: 18, paddingRight: 8, height: 56 },
   searchGo: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.forest, alignItems: "center", justifyContent: "center" },
@@ -237,7 +239,7 @@ const styles = StyleSheet.create({
   actionIcon: { width: 62, height: 62, borderRadius: 22, backgroundColor: colors.card, alignItems: "center", justifyContent: "center", borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, ...shadow.soft },
   ring: { width: 72, height: 72, borderRadius: 36, padding: 3, alignItems: "center", justifyContent: "center" },
   ringInner: { width: "100%", height: "100%", borderRadius: 33, overflow: "hidden", borderWidth: 2, borderColor: colors.cream, backgroundColor: colors.sand },
-  collection: { height: 300, borderRadius: radius.xl, overflow: "hidden", justifyContent: "flex-end", backgroundColor: colors.sand, padding: 10, ...shadow.soft },
+  collection: { height: 320, borderRadius: radius.xl, overflow: "hidden", justifyContent: "flex-end", backgroundColor: colors.sand, padding: 10, ...shadow.soft },
   collectionLabel: { borderRadius: radius.lg, paddingHorizontal: 14, paddingVertical: 10 },
   tileTall: { flex: 1.1, minHeight: 250, borderRadius: radius.xl, padding: 18, overflow: "hidden", justifyContent: "flex-end", ...shadow.card },
   tileSmall: { flex: 1, borderRadius: radius.xl, padding: 16, justifyContent: "flex-end", minHeight: 118, ...shadow.soft },

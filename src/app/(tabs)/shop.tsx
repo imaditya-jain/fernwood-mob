@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { CategoryChips } from "@/components/CategoryChips";
 import { Glass } from "@/components/Glass";
+import { useLayout } from "@/theme/responsive";
 import { ProductCard } from "@/components/ProductCard";
 import { ErrorState, Loading } from "@/components/QueryState";
 import { Text } from "@/components/Text";
@@ -18,6 +19,8 @@ import { colors, fonts, shadow } from "@/theme/tokens";
 export default function ShopScreen() {
   const insets = useSafeAreaInsets();
   const tabSpace = useTabBarSpace();
+  const { columns } = useLayout();
+  const cols = columns(180);
   const { data, isPending, isError, refetch, isRefetching } = useProducts();
   const [query, setQuery] = useState("");
   const { focus } = useLocalSearchParams<{ focus?: string }>();
@@ -80,7 +83,8 @@ export default function ShopScreen() {
         <FlatList
           data={products}
           keyExtractor={(item) => item.id}
-          numColumns={2}
+          key={cols}
+          numColumns={cols}
           columnWrapperStyle={{ gap: CARD_GAP }}
           contentContainerStyle={{ padding: SCREEN_PADDING, gap: CARD_GAP, paddingBottom: tabSpace }}
           showsVerticalScrollIndicator={false}

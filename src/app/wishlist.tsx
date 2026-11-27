@@ -5,6 +5,7 @@ import { FlatList, Pressable, RefreshControl, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button } from "@/components/Button";
+import { useLayout } from "@/theme/responsive";
 import { ProductCard } from "@/components/ProductCard";
 import { ErrorState, Loading } from "@/components/QueryState";
 import { SignInPrompt } from "@/components/SignInPrompt";
@@ -20,6 +21,8 @@ import { colors } from "@/theme/tokens";
 export default function WishlistScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const { columns } = useLayout();
+  const cols = columns(180);
   const { status } = useAuth();
   const { handles } = useWishlist();
   const query = useQuery({
@@ -58,7 +61,8 @@ export default function WishlistScreen() {
         <FlatList
           data={query.data}
           keyExtractor={(item) => item.id}
-          numColumns={2}
+          key={cols}
+          numColumns={cols}
           columnWrapperStyle={{ gap: CARD_GAP }}
           contentContainerStyle={{ padding: SCREEN_PADDING, gap: CARD_GAP, paddingBottom: insets.bottom + 40 }}
           showsVerticalScrollIndicator={false}

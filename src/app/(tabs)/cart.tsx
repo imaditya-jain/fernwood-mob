@@ -11,6 +11,7 @@ import { Glass } from "@/components/Glass";
 import { Text } from "@/components/Text";
 import { useCart } from "@/features/cart/CartProvider";
 import { MAX_LINE_QUANTITY } from "@/lib/cart";
+import { useLayout } from "@/theme/responsive";
 import { useTabBarSpace } from "@/theme/useTabBarSpace";
 import { AVATAR_BAND } from "@/theme/layout";
 import { colors, fonts, radius } from "@/theme/tokens";
@@ -22,6 +23,7 @@ export default function CartScreen() {
   const insets = useSafeAreaInsets();
   const { cart, busy, error, setQuantity, remove } = useCart();
   const tabSpace = useTabBarSpace();
+  const { twoPane } = useLayout();
 
   if (!cart || cart.lines.length === 0) {
     return (
@@ -47,7 +49,8 @@ export default function CartScreen() {
       <Text variant="display" style={{ color: colors.cream, paddingHorizontal: 20 }}>
         Your cart
       </Text>
-      <ScrollView contentContainerStyle={{ padding: 20, gap: 14, paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
+      <View style={{ flex: 1, flexDirection: twoPane ? "row" : "column" }}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 20, gap: 14, paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
         {cart.lines.map((line) => (
           <Animated.View
             key={line.id}
@@ -106,7 +109,7 @@ export default function CartScreen() {
           </Animated.View>
         ))}
       </ScrollView>
-      <Glass tint="dark" intensity={50} style={[styles.footer, { marginBottom: tabSpace - 12 }]}>
+      <Glass tint="dark" intensity={50} style={[styles.footer, twoPane ? { width: 380, alignSelf: "flex-start", marginTop: 20, marginRight: 24 } : { marginBottom: tabSpace - 12 }]}>
         {error ? (
           <Text accessibilityRole="alert" variant="small" style={{ color: "#f4b8a0", marginBottom: 8 }}>
             {error}
@@ -130,6 +133,7 @@ export default function CartScreen() {
           onPress={() => void WebBrowser.openBrowserAsync(cart.checkoutUrl)}
         />
       </Glass>
+      </View>
     </View>
   );
 }

@@ -3,6 +3,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
 import { type ColorValue, Platform, View } from "react-native";
 
+import { useLayout } from "@/theme/responsive";
 import { GlassTabBar } from "@/components/GlassTabBar";
 import { HeaderAvatar } from "@/components/HeaderAvatar";
 import { DynamicIsland } from "@/components/DynamicIsland";
@@ -22,6 +23,7 @@ const tab = (title: string, icon: IconName, focused: IconName) => ({
 export default function TabsLayout() {
   const { cart } = useCart();
   const count = cart?.totalQuantity ?? 0;
+  const { railWidth } = useLayout();
   return (
     <View style={{ flex: 1 }}>
     <Tabs
@@ -32,6 +34,7 @@ export default function TabsLayout() {
         headerShown: false,
         // Inactive tabs stop rendering, and switching tabs cross-fades instead of cutting.
         freezeOnBlur: true,
+        sceneStyle: { paddingLeft: railWidth },
         animation: "fade",
         tabBarActiveTintColor: colors.forest,
         tabBarInactiveTintColor: colors.muted,

@@ -10,6 +10,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "@/components/Button";
 import { Loading } from "@/components/QueryState";
 import { SignInPrompt } from "@/components/SignInPrompt";
+import { Page } from "@/components/Page";
 import { Text } from "@/components/Text";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { ApiError, apiRequest } from "@/lib/api";
@@ -102,6 +103,7 @@ export default function AccountScreen() {
 
   return (
     <View style={[styles.screen, { paddingTop: insets.top + 12 + AVATAR_BAND }]}>
+      <Page maxWidth={720}>
       {header}
       <ScrollView contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: tabSpace }} showsVerticalScrollIndicator={false}>
         <LinearGradient colors={[colors.forestDeep, colors.forest, colors.moss]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.profile}>
@@ -193,6 +195,7 @@ export default function AccountScreen() {
           </Text>
         </Pressable>
       </ScrollView>
+      </Page>
     </View>
   );
 }

@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
 
 import { TAB_BAR_HEIGHT, TAB_BAR_MARGIN } from "@/theme/layout";
+import { RAIL_ITEM_HEIGHT, RAIL_MARGIN, RAIL_PADDING, RAIL_WIDTH, useLayout } from "@/theme/responsive";
 import { colors } from "@/theme/tokens";
 
 /** Where the shopper last touched the screen: the leaf starts there, so it leaves from the button they pressed. */
@@ -30,14 +31,18 @@ const CART_TAB_INDEX = 3;
 /** One leaf at a time: it flies in an arc to the cart tab, shrinking, then the tab gives a soft tap. */
 export function FlyLeafHost() {
   const { width, height } = useWindowDimensions();
+  const { isTablet } = useLayout();
   const insets = useSafeAreaInsets();
   const [active, setActive] = useState(false);
   const progress = useSharedValue(0);
   const origin = useSharedValue({ x: 0, y: 0 });
 
   const barWidth = width - TAB_BAR_MARGIN * 2;
-  const targetX = TAB_BAR_MARGIN + (barWidth / TAB_COUNT) * (CART_TAB_INDEX + 0.5);
-  const targetY = height - insets.bottom - TAB_BAR_MARGIN - TAB_BAR_HEIGHT / 2;
+  const railTop = (height - (insets.top + insets.bottom + RAIL_MARGIN * 2 - 0) - TAB_COUNT * RAIL_ITEM_HEIGHT - RAIL_PADDING * 2) / 2;
+  const targetX = isTablet ? RAIL_MARGIN + RAIL_WIDTH / 2 : TAB_BAR_MARGIN + (barWidth / TAB_COUNT) * (CART_TAB_INDEX + 0.5);
+  const targetY = isTablet
+    ? insets.top + RAIL_MARGIN + railTop + RAIL_PADDING + (CART_TAB_INDEX + 0.5) * RAIL_ITEM_HEIGHT
+    : height - insets.bottom - TAB_BAR_MARGIN - TAB_BAR_HEIGHT / 2;
 
   useEffect(() => {
     const start = () => {

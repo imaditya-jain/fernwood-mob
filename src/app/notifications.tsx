@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "@/components/Button";
 import { ErrorState, Loading } from "@/components/QueryState";
 import { BackButton } from "@/components/BackButton";
+import { Page } from "@/components/Page";
 import { Text } from "@/components/Text";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { type NotificationItem as Item, useNotifications } from "@/features/notifications/useUnreadCount";
@@ -32,6 +33,7 @@ export default function NotificationsScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.cream, paddingTop: insets.top + 8 }}>
+      <Page maxWidth={720}>
       <View style={styles.top}>
         <BackButton />
         <Text variant="title" style={{ flex: 1 }}>Order updates</Text>
@@ -72,6 +74,7 @@ export default function NotificationsScreen() {
           )}
         />
       )}
+      </Page>
     </View>
   );
 }
