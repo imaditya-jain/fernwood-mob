@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
-import { memo } from "react";
+import { memo, useEffect } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import Animated, { FadeInDown, useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 
@@ -14,13 +14,20 @@ import { isGift } from "@/lib/gift";
 import type { Product } from "@/lib/types";
 import { colors, radius, shadow } from "@/theme/tokens";
 
+/** Cards that have already fanned in this session. A card scrolled away and back, or a revisited tab, stays still. */
+const entered = new Set<string>();
+
 function ProductCardView({ product, width, index = 0 }: { product: Product; width?: number; index?: number }) {
   const { add } = useCart();
   const router = useRouter();
   const press = useSharedValue(1);
+  const firstTime = !entered.has(product.id);
+  useEffect(() => {
+    entered.add(product.id);
+  }, [product.id]);
   const pressStyle = useAnimatedStyle(() => ({ transform: [{ scale: press.value }] }));
   return (
-    <Animated.View entering={FadeInDown.delay(Math.min(index, 8) * 45).duration(420).springify().damping(18)} style={[width ? { width } : { flex: 1 }, pressStyle]}>
+    <Animated.View entering={firstTime ? FadeInDown.delay(Math.min(index, 8) * 45).duration(380) : undefined} style={[width ? { width } : { flex: 1 }, pressStyle]}>
       <Pressable
         accessibilityRole="link"
         accessibilityLabel={`View ${product.name}`}

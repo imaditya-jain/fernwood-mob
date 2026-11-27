@@ -182,8 +182,8 @@ export default function HomeScreen() {
             snapToInterval={CARD_W + CARD_GAP}
             decelerationRate="fast"
             contentContainerStyle={{ paddingHorizontal: SCREEN_PADDING, gap: CARD_GAP }}
-            renderItem={({ item, index }) => (
-              <Animated.View entering={FadeInDown.delay(index * 70).duration(500)}>
+            renderItem={({ item }) => (
+              <View>
                 <Pressable accessibilityRole="button" accessibilityLabel={item.name} onPress={() => router.navigate("/shop")} style={({ pressed }) => [styles.collection, { width: CARD_W }, pressed && { transform: [{ scale: 0.98 }] }]}>
                   <Image source={{ uri: item.image }} style={StyleSheet.absoluteFill} contentFit="cover" transition={250} />
                   <LinearGradient colors={["transparent", "rgba(26,44,22,0.78)"]} locations={[0.4, 1]} style={StyleSheet.absoluteFill} />
@@ -196,7 +196,7 @@ export default function HomeScreen() {
                     </Text>
                   </Glass>
                 </Pressable>
-              </Animated.View>
+              </View>
             )}
           />
         </View>
