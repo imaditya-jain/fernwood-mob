@@ -116,23 +116,6 @@ export default function HomeScreen() {
               Let&apos;s go{"\n"}green.
             </Text>
           </Animated.View>
-          <Animated.View entering={FadeInDown.delay(180).duration(600).springify().damping(20)}>
-            <Pressable
-              accessibilityRole="search"
-              accessibilityLabel="Search plants, pots and tools"
-              onPress={() => router.navigate({ pathname: "/shop", params: { focus: String(Date.now()) } })}
-            >
-              <Glass tint="light" intensity={60} style={styles.search}>
-                <Ionicons name="search" size={20} color={colors.muted} />
-                <Text variant="body" style={{ color: colors.muted, flex: 1 }}>
-                  Search plants, pots, tools
-                </Text>
-                <View style={styles.searchGo}>
-                  <Ionicons name="arrow-forward" size={16} color={colors.cream} />
-                </View>
-              </Glass>
-            </Pressable>
-          </Animated.View>
         </Animated.View>
       </View>
 
@@ -149,7 +132,7 @@ export default function HomeScreen() {
               <View style={styles.actionIcon}>
                 <Ionicons name={item.icon} size={22} color={colors.forest} />
               </View>
-              <Text variant="small" style={{ color: colors.text, fontFamily: fonts.bodyMedium }}>
+              <Text variant="small" numberOfLines={1} style={{ color: colors.text, fontFamily: fonts.bodyMedium, fontSize: 12.5 }}>
                 {item.label}
               </Text>
             </Pressable>
@@ -233,44 +216,6 @@ export default function HomeScreen() {
         </View>
       ) : null}
 
-      <Animated.View entering={FadeInDown.delay(100).duration(500)} style={{ marginTop: SECTION_GAP + 8, paddingHorizontal: SCREEN_PADDING }}>
-        <SectionHeader eyebrow="More from Fernwood" title="Care, gifts and trade" />
-        <View style={{ flexDirection: "row", gap: CARD_GAP }}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Plant Finder" onPress={() => router.push("/plant-finder")} style={({ pressed }) => [styles.tileTall, pressed && { transform: [{ scale: 0.98 }] }]}>
-            <LinearGradient colors={[colors.forestDeep, colors.forest, colors.moss]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-            <Ionicons name="leaf" size={170} color={colors.cream} style={styles.watermark} />
-            <Text variant="eyebrow" style={{ color: colors.sage }}>
-              Plant finder
-            </Text>
-            <Text variant="title" style={{ color: colors.cream, marginTop: 6 }}>
-              Swipe your way to your plant
-            </Text>
-            <View style={styles.cta}>
-              <Text variant="small" style={{ color: colors.forestDeep, fontFamily: fonts.bodySemibold }}>
-                Start
-              </Text>
-              <Ionicons name="arrow-forward" size={14} color={colors.forestDeep} />
-            </View>
-          </Pressable>
-          <View style={{ flex: 1, gap: CARD_GAP }}>
-            <Pressable accessibilityRole="button" accessibilityLabel="Gifts and bouquets" onPress={() => router.push("/gifts")} style={({ pressed }) => [styles.tileSmall, { backgroundColor: "#f4e1d6" }, pressed && { transform: [{ scale: 0.97 }] }]}>
-              <Ionicons name="flower-outline" size={26} color={colors.clayDeep} />
-              <Text variant="title" style={{ fontSize: 17, lineHeight: 22, marginTop: 10 }}>
-                Gifts & bouquets
-              </Text>
-              <Text variant="small">Nagpur delivery</Text>
-            </Pressable>
-            <Pressable accessibilityRole="button" accessibilityLabel="Gardener visits" onPress={() => router.push("/gardener")} style={({ pressed }) => [styles.tileSmall, { backgroundColor: colors.sageLight }, pressed && { transform: [{ scale: 0.97 }] }]}>
-              <Ionicons name="leaf-outline" size={26} color={colors.forest} />
-              <Text variant="title" style={{ fontSize: 17, lineHeight: 22, marginTop: 10 }}>
-                Gardener visits
-              </Text>
-              <Text variant="small">Plans from weekly</Text>
-            </Pressable>
-          </View>
-        </View>
-      </Animated.View>
-
       <View style={{ alignItems: "center", marginTop: 40, paddingHorizontal: SCREEN_PADDING, gap: 6 }}>
         <Ionicons name="leaf" size={22} color={colors.sage} />
         <Text variant="small" style={{ textAlign: "center" }}>
@@ -284,11 +229,11 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.cream },
   hero: { height: HERO_HEIGHT, justifyContent: "flex-end", overflow: "hidden", borderBottomLeftRadius: 36, borderBottomRightRadius: 36 },
-  heroText: { paddingHorizontal: SCREEN_PADDING, paddingBottom: 28, flex: 1, justifyContent: "space-between" },
+  heroText: { paddingHorizontal: SCREEN_PADDING, paddingBottom: 36, flex: 1, justifyContent: "flex-end" },
   search: { flexDirection: "row", alignItems: "center", gap: 10, borderRadius: 24, paddingLeft: 18, paddingRight: 8, height: 56 },
   searchGo: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.forest, alignItems: "center", justifyContent: "center" },
   sectionHeader: { flexDirection: "row", alignItems: "flex-end", paddingHorizontal: SCREEN_PADDING, marginBottom: 14 },
-  action: { alignItems: "center", gap: 8, width: 78 },
+  action: { alignItems: "center", gap: 8, width: 88 },
   actionIcon: { width: 62, height: 62, borderRadius: 22, backgroundColor: colors.card, alignItems: "center", justifyContent: "center", borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, ...shadow.soft },
   ring: { width: 72, height: 72, borderRadius: 36, padding: 3, alignItems: "center", justifyContent: "center" },
   ringInner: { width: "100%", height: "100%", borderRadius: 33, overflow: "hidden", borderWidth: 2, borderColor: colors.cream, backgroundColor: colors.sand },

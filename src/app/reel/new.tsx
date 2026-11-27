@@ -40,12 +40,14 @@ async function fitImage(uri: string, aspectRatio: number): Promise<Picked> {
 }
 
 async function describe(asset: ImagePicker.ImagePickerAsset): Promise<Picked> {
-  const aspectRatio = asset.width > 0 && asset.height > 0 ? asset.width / asset.height : 0;
-  if (aspectRatio < REEL_ASPECT.min || aspectRatio > REEL_ASPECT.max) {
+  const measured = asset.width > 0 && asset.height > 0 ? asset.width / asset.height : 0;
+  if (measured < REEL_ASPECT.min * 0.98 || measured > REEL_ASPECT.max * 1.02) {
     throw new Error("Please choose a picture or video between 4:9 (tall) and 16:9 (wide). 1:1, 4:5, 7:11, 9:16 and 16:9 all work.");
   }
+  // Rounding noise on an exact 16:9 or 4:9 must not matter.
+  const aspectRatio = Math.min(REEL_ASPECT.max, Math.max(REEL_ASPECT.min, measured));
   if (asset.type === "video") {
-    const durationMs = asset.duration ?? 0;
+    const durationMs = Math.round(asset.duration ?? 0);
     if (durationMs <= 0) throw new Error("We couldn't read the length of that video.");
     if (durationMs > REEL_LIMITS.videoMaxMs) throw new Error("Videos can be up to 30 seconds. Please choose a shorter one.");
     const sizeBytes = asset.fileSize ?? (await sizeOf(asset.uri));
@@ -188,12 +190,15 @@ export default function NewReelScreen() {
         { text: "OK", onPress: () => router.replace("/reel/mine") },
       ]);
     } catch (caught) {
+      const detail = caught instanceof ApiError && caught.fields?.length ? caught.fields.map((f) => `${f.path}: ${f.message}`).join("\n") : null;
       const message =
         caught instanceof ApiError && (caught.status === 404 || caught.code === "reels_not_configured")
           ? "Reels aren't switched on for this server yet. Please try again later."
-          : caught instanceof ApiError || caught instanceof Error
-            ? caught.message
-            : "Something went wrong. Please try again.";
+          : detail
+            ? `Some details were not accepted:\n${detail}`
+            : caught instanceof ApiError || caught instanceof Error
+              ? caught.message
+              : "Something went wrong. Please try again.";
       setError(message);
       Alert.alert("Couldn't post your reel", message);
     } finally {
@@ -231,7 +236,7 @@ export default function NewReelScreen() {
                 {picking ? "Opening…" : mode === "photo" ? "Choose a photo" : mode === "video" ? "Choose a video" : "Choose a photo or video"}
               </Text>
               <Text variant="small" style={{ textAlign: "center" }}>
-                Photos up to 2 MB. Videos up to 30 seconds and 5 MB.
+                Photos and videos up to 20 MB. Videos up to 30 seconds.
               </Text>
             </View>
           )}

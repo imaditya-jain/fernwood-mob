@@ -11,7 +11,6 @@ type IconName = React.ComponentProps<typeof Ionicons>["name"];
 const OPTIONS: { icon: IconName; label: string; note: string; href: Href }[] = [
   { icon: "image-outline", label: "Post a photo", note: "Share a picture of your plants or garden", href: { pathname: "/reel/new", params: { mode: "photo" } } },
   { icon: "videocam-outline", label: "Create a reel", note: "A video up to 30 seconds", href: { pathname: "/reel/new", params: { mode: "video" } } },
-  { icon: "albums-outline", label: "My posts and reels", note: "See their status and manage them", href: "/reel/mine" },
 ];
 
 /** The "+" around the profile picture opens this, like creating a post or story on Instagram. */

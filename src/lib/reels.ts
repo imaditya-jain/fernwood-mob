@@ -1,7 +1,7 @@
 /** Same limits and shapes as the website's `src/lib/reels.ts` (the server enforces them again). */
 export const REEL_LIMITS = {
-  imageBytes: 2 * 1024 * 1024,
-  videoBytes: 5 * 1024 * 1024,
+  imageBytes: 20 * 1024 * 1024,
+  videoBytes: 20 * 1024 * 1024,
   videoMaxMs: 30_000,
   captionChars: 300,
   commentChars: 300,
@@ -9,7 +9,7 @@ export const REEL_LIMITS = {
 } as const;
 
 /** Shapes allowed, as width / height: 4:9 (tall) up to 16:9 (wide). 1:1, 4:5, 7:11 and 9:16 all fit. */
-export const REEL_ASPECT = { min: 4 / 9, max: 16 / 9 } as const;
+export const REEL_ASPECT = { min: 0.44, max: 1.8 } as const;
 
 export const REEL_TOPICS = ["gardening", "home-planting", "landscaping"] as const;
 export type ReelTopic = (typeof REEL_TOPICS)[number];

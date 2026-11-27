@@ -9,13 +9,14 @@ export class ApiError extends Error {
     readonly code: string,
     message: string,
     readonly retryAfterSeconds?: number,
+    readonly fields?: { path: string; message: string }[],
   ) {
     super(message);
     this.name = "ApiError";
   }
 }
 
-type Envelope<T> = { data?: T; error?: { code: string; message: string } };
+type Envelope<T> = { data?: T; error?: { code: string; message: string; fields?: { path: string; message: string }[] } };
 
 /** Session state lives here (memory) so the API client works outside React. */
 let accessToken: string | null = null;
@@ -53,6 +54,7 @@ async function parse<T>(response: Response): Promise<T> {
       body?.error?.code ?? "request_failed",
       body?.error?.message ?? "Something went wrong. Please try again.",
       retry,
+      body?.error?.fields,
     );
   }
   return body.data;

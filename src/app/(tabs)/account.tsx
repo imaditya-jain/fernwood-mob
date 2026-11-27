@@ -3,7 +3,6 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import * as WebBrowser from "expo-web-browser";
-import { CreateMenu } from "@/components/CreateMenu";
 import { Alert, Pressable, ScrollView, StyleSheet, Switch, View } from "react-native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -13,7 +12,6 @@ import { Loading } from "@/components/QueryState";
 import { SignInPrompt } from "@/components/SignInPrompt";
 import { Text } from "@/components/Text";
 import { useAuth } from "@/features/auth/AuthProvider";
-import { useUnreadCount } from "@/features/notifications/useUnreadCount";
 import { ApiError, apiRequest } from "@/lib/api";
 import { useTabBarSpace } from "@/theme/useTabBarSpace";
 import { AVATAR_BAND } from "@/theme/layout";
@@ -36,10 +34,8 @@ export default function AccountScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { status, user, logout, logoutEverywhere } = useAuth();
-  const unread = useUnreadCount();
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [creating, setCreating] = useState(false);
   const tabSpace = useTabBarSpace();
   const client = useQueryClient();
   const privacy = useQuery({
@@ -100,13 +96,6 @@ export default function AccountScreen() {
       ? [{ icon: "person-add-outline" as const, label: (requests.data ?? 0) > 0 ? `Follow requests (${requests.data})` : "Follow requests", onPress: () => router.push("/reel/requests") }]
       : []),
     { icon: "receipt-outline", label: "Your orders", onPress: () => router.push("/orders") },
-    { icon: "heart-outline", label: "Your wishlist", onPress: () => router.push("/wishlist") },
-    { icon: "bag-outline", label: "Your cart", onPress: () => router.navigate("/cart") },
-    { icon: "notifications-outline", label: unread > 0 ? `Order updates (${unread} new)` : "Order updates", onPress: () => router.push("/notifications") },
-    { icon: "medkit-outline", label: "Plant Doctor", onPress: () => router.push("/doctor") },
-    { icon: "gift-outline", label: "Gifts & bouquets", onPress: () => router.push("/gifts") },
-    { icon: "leaf-outline", label: "Gardener services", onPress: () => router.push("/gardener") },
-    { icon: "briefcase-outline", label: "Wholesale", onPress: () => router.push("/wholesale") },
     { icon: "chatbubble-ellipses-outline", label: "Contact us", onPress: () => router.push("/contact") },
     ...HELP.map((page) => ({ icon: "book-outline" as const, label: page.label, onPress: () => void WebBrowser.openBrowserAsync(`${SITE}${page.path}`) })),
   ];
@@ -114,21 +103,14 @@ export default function AccountScreen() {
   return (
     <View style={[styles.screen, { paddingTop: insets.top + 12 + AVATAR_BAND }]}>
       {header}
-      <CreateMenu visible={creating} onClose={() => setCreating(false)} />
       <ScrollView contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: tabSpace }} showsVerticalScrollIndicator={false}>
         <LinearGradient colors={[colors.forestDeep, colors.forest, colors.moss]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.profile}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Create a post or reel" onPress={() => setCreating(true)}>
-            <View style={styles.avatar}>
-              <Text variant="title" style={{ color: colors.forest }}>
-                {`${user.firstName.charAt(0)}${user.lastName.charAt(0)}`.toUpperCase()}
-              </Text>
-            </View>
-            <View
-              style={{ position: "absolute", right: -2, bottom: -2, width: 24, height: 24, borderRadius: 12, backgroundColor: colors.clay, borderWidth: 2, borderColor: colors.forest, alignItems: "center", justifyContent: "center" }}
-            >
-              <Ionicons name="add" size={16} color={colors.cream} />
-            </View>
-          </Pressable>
+          <View style={styles.avatar}>
+            <Text variant="title" style={{ color: colors.forest }}>
+              {`${user.firstName.charAt(0)}${user.lastName.charAt(0)}`.toUpperCase()}
+            </Text>
+          </View>
+
           <View style={{ flex: 1 }}>
             <Text variant="title" style={{ color: colors.cream }}>
               {user.firstName} {user.lastName}

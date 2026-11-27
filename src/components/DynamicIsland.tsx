@@ -64,13 +64,11 @@ export function DynamicIsland() {
     router.push(href);
   };
 
-  // Only what the tab bar does not already offer (Home, Shop, Reels, Cart, Account).
-  const items: { icon: IconName; label: string; href: Href; badge?: number; accent?: boolean }[] = [
+    const items: { icon: IconName; label: string; href: Href; badge?: number; accent?: boolean }[] = [
     { icon: "search", label: "Search", href: { pathname: "/shop", params: { focus: String(Date.now()) } } },
-    { icon: "add-circle", label: "New reel", href: "/reel/new", accent: true },
+    { icon: "videocam-outline", label: "My reels", href: "/reel/mine" },
     { icon: "heart-outline", label: "Wishlist", href: "/wishlist" },
     { icon: "notifications-outline", label: "Updates", href: "/notifications", badge: unread },
-    { icon: "medkit-outline", label: "Plant Doctor", href: "/doctor" },
   ];
 
   return (
@@ -109,7 +107,7 @@ export function DynamicIsland() {
                   accessibilityLabel={item.badge ? `${item.label}, ${item.badge}` : item.label}
                   accessible={open}
                   onPress={() => go(item.href)}
-                  style={{ width: 62, alignItems: "center", gap: 6, paddingVertical: 6 }}
+                  style={{ width: 72, alignItems: "center", gap: 6, paddingVertical: 6 }}
                 >
                   <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: item.accent ? colors.clay : "#1c1c1e", alignItems: "center", justifyContent: "center" }}>
                     <Ionicons name={item.icon} size={22} color={colors.cream} />
