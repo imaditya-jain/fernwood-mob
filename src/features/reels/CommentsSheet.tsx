@@ -1,11 +1,14 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import { ActivityIndicator, Alert, FlatList, Modal, Pressable, TextInput, View } from "react-native";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Text } from "@/components/Text";
+import { useAuth } from "@/features/auth/AuthProvider";
+import { readReels } from "@/features/reels/useReels";
 import { ApiError, apiRequest } from "@/lib/api";
 import { REEL_LIMITS, REPORT_REASONS, type ReelComment } from "@/lib/reels";
 import { colors, fonts, radius } from "@/theme/tokens";
@@ -25,11 +28,14 @@ export function CommentsSheet({
 }) {
   const insets = useSafeAreaInsets();
   const client = useQueryClient();
+  const router = useRouter();
+  const { status } = useAuth();
+  const signedIn = status === "authenticated";
   const [text, setText] = useState("");
-  const key = ["reel-comments", reelId];
+  const key = ["reel-comments", reelId, signedIn];
   const list = useInfiniteQuery({
     queryKey: key,
-    queryFn: ({ pageParam }) => apiRequest<Page>(`/api/reels/${reelId}/comments${pageParam ? `?cursor=${pageParam}` : ""}`),
+    queryFn: ({ pageParam }) => readReels<Page>(signedIn, `/api/reels/${reelId}/comments${pageParam ? `?cursor=${pageParam}` : ""}`),
     initialPageParam: "" as string,
     getNextPageParam: (last) => last.nextCursor ?? undefined,
     enabled: visible,
@@ -120,6 +126,7 @@ export function CommentsSheet({
               )}
             />
           )}
+          {signedIn ? (
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16, paddingTop: 8, borderTopWidth: 1, borderTopColor: colors.border }}>
             <TextInput
               value={text}
@@ -140,6 +147,20 @@ export function CommentsSheet({
               <Ionicons name="arrow-up" size={22} color={colors.cream} />
             </Pressable>
           </View>
+          ) : (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => {
+                onClose();
+                router.push("/auth/login");
+              }}
+              style={{ paddingHorizontal: 20, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border }}
+            >
+              <Text variant="body" style={{ color: colors.forest, fontWeight: "600" }}>
+                Sign in to comment
+              </Text>
+            </Pressable>
+          )}
         </View>
       </KeyboardAvoidingView>
     </Modal>

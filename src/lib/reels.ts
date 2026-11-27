@@ -24,6 +24,12 @@ export type ReelProduct = { handle: string; name: string; price: number; image: 
 export type Reel = {
   id: string;
   kind: "image" | "video";
+  /** Photos are permanent posts; videos are reels that disappear 24 hours after they go live. */
+  format: "post" | "reel";
+  /** Opaque public handle of the author, used for profiles and following. */
+  authorKey: string;
+  /** The viewer's follow state for this author ("none" for guests). */
+  followStatus: FollowStatus;
   mediaUrl: string;
   durationMs: number | null;
   caption: string;
@@ -36,6 +42,7 @@ export type Reel = {
   products: ReelProduct[];
   status: ReelStatus;
   createdAt: string;
+  expiresAt: string | null;
 };
 
 export type ReelComment = { id: string; text: string; author: string; mine: boolean; createdAt: string };
@@ -48,3 +55,27 @@ export const REPORT_REASONS = [
   { id: "off-topic", label: "Not about plants or gardens" },
   { id: "other", label: "Something else" },
 ] as const;
+
+export type FollowStatus = "none" | "requested" | "following" | "self";
+
+export type AuthorProfile = {
+  key: string;
+  name: string;
+  isPrivate: boolean;
+  followers: number;
+  following: number;
+  items: number;
+  followStatus: FollowStatus;
+  canView: boolean;
+};
+
+export type FollowRequest = { key: string; name: string; createdAt: string };
+
+/** "Disappears in 5 h" / "in 40 min" for a live reel. */
+export function timeLeft(expiresAt: string | null, now = Date.now()): string | null {
+  if (!expiresAt) return null;
+  const ms = new Date(expiresAt).getTime() - now;
+  if (ms <= 0) return "Disappearing";
+  const minutes = Math.round(ms / 60_000);
+  return minutes >= 90 ? `Disappears in ${Math.round(minutes / 60)} h` : `Disappears in ${Math.max(1, minutes)} min`;
+}

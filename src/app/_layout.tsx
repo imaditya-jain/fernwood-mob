@@ -96,6 +96,9 @@ export default function RootLayout() {
         <Stack.Screen name="notifications" />
         <Stack.Screen name="reel/new" />
         <Stack.Screen name="reel/mine" />
+        <Stack.Screen name="reel/requests" />
+        <Stack.Screen name="reel/[id]" />
+        <Stack.Screen name="reel/author/[key]" />
         <Stack.Screen name="orders/index" />
         <Stack.Screen name="orders/[id]" />
         <Stack.Screen name="auth/login" options={{ presentation: "modal" }} />

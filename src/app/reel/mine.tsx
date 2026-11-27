@@ -11,7 +11,7 @@ import { SignInPrompt } from "@/components/SignInPrompt";
 import { Text } from "@/components/Text";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { ApiError, apiRequest } from "@/lib/api";
-import { type Reel, REEL_TOPIC_LABELS, type ReelStatus } from "@/lib/reels";
+import { type Reel, REEL_TOPIC_LABELS, type ReelStatus, timeLeft } from "@/lib/reels";
 import { colors, radius } from "@/theme/tokens";
 
 const STATUS: Record<ReelStatus, { label: string; note: string; tint: string }> = {
@@ -91,7 +91,7 @@ export default function MyReelsScreen() {
                   {item.caption || REEL_TOPIC_LABELS[item.topic]}
                 </Text>
                 <Text variant="small">
-                  {item.status === "approved" ? `${item.likes} likes · ${item.comments} comments` : STATUS[item.status].note}
+                  {item.status === "approved" ? `${item.likes} likes · ${item.comments} comments${item.expiresAt ? ` · ${timeLeft(item.expiresAt)}` : ""}` : STATUS[item.status].note}
                 </Text>
               </View>
               <Pressable accessibilityRole="button" accessibilityLabel="Delete reel" hitSlop={10} onPress={() => confirmDelete(item.id)} style={{ padding: 8 }}>

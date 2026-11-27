@@ -3,7 +3,8 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import * as WebBrowser from "expo-web-browser";
 import { CreateMenu } from "@/components/CreateMenu";
-import { Alert, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Alert, Pressable, ScrollView, StyleSheet, Switch, View } from "react-native";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button } from "@/components/Button";
@@ -37,6 +38,25 @@ export default function AccountScreen() {
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [creating, setCreating] = useState(false);
+  const client = useQueryClient();
+  const privacy = useQuery({
+    queryKey: ["reel-privacy"],
+    queryFn: () => apiRequest<{ key: string; isPrivate: boolean }>("/api/reels/privacy"),
+    enabled: status === "authenticated",
+  });
+  const requests = useQuery({
+    queryKey: ["follow-requests"],
+    queryFn: () => apiRequest<{ requests: unknown[] }>("/api/follows/requests").then((r) => r.requests.length),
+    enabled: status === "authenticated" && privacy.data?.isPrivate === true,
+  });
+  const setPrivate = async (isPrivate: boolean) => {
+    try {
+      await apiRequest("/api/reels/privacy", { method: "PUT", json: { isPrivate } });
+      await client.invalidateQueries({ queryKey: ["reel-privacy"] });
+    } catch (error) {
+      Alert.alert("Couldn't change that", error instanceof ApiError ? error.message : "Please try again.");
+    }
+  };
 
   const header = (
     <View style={{ paddingHorizontal: 20 }}>
@@ -70,6 +90,12 @@ export default function AccountScreen() {
   };
 
   const rows: Row[] = [
+    ...(privacy.data
+      ? [{ icon: "person-circle-outline" as const, label: "Your profile", onPress: () => router.push({ pathname: "/reel/author/[key]", params: { key: privacy.data.key } }) }]
+      : []),
+    ...(privacy.data?.isPrivate
+      ? [{ icon: "person-add-outline" as const, label: (requests.data ?? 0) > 0 ? `Follow requests (${requests.data})` : "Follow requests", onPress: () => router.push("/reel/requests") }]
+      : []),
     { icon: "receipt-outline", label: "Your orders", onPress: () => router.push("/orders") },
     { icon: "heart-outline", label: "Your wishlist", onPress: () => router.navigate("/wishlist") },
     { icon: "bag-outline", label: "Your cart", onPress: () => router.navigate("/cart") },
@@ -124,6 +150,26 @@ export default function AccountScreen() {
             <View style={{ marginTop: 12, alignSelf: "flex-start" }}>
               <Button label="Send the link again" variant="outline" loading={busy} onPress={() => void resendVerification()} />
             </View>
+          </View>
+        ) : null}
+
+        {privacy.data ? (
+          <View style={[styles.card, { flexDirection: "row", alignItems: "center", gap: 12, padding: 16 }]}>
+            <Ionicons name="lock-closed-outline" size={22} color={colors.forest} />
+            <View style={{ flex: 1 }}>
+              <Text variant="body" style={{ fontWeight: "600" }}>
+                Private account
+              </Text>
+              <Text variant="small">
+                {privacy.data.isPrivate ? "Only people you accept can see your posts and reels." : "Anyone can see your posts and reels."}
+              </Text>
+            </View>
+            <Switch
+              accessibilityLabel="Private account"
+              value={privacy.data.isPrivate}
+              onValueChange={(value) => void setPrivate(value)}
+              trackColor={{ true: colors.forest, false: colors.border }}
+            />
           </View>
         ) : null}
 

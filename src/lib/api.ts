@@ -105,7 +105,7 @@ export function refreshAccessToken(): Promise<boolean> {
 /** Authenticated call: Bearer on every request; on 401 refresh once and retry. */
 export async function apiRequest<T>(
   path: string,
-  options: { method?: "GET" | "POST" | "PATCH" | "DELETE"; json?: unknown; form?: FormData } = {},
+  options: { method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE"; json?: unknown; form?: FormData } = {},
 ): Promise<T> {
   const attempt = async () => {
     // A multipart upload sets its own Content-Type (with the boundary), so only the app marker is sent then.

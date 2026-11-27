@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "expo-router";
 import { useEvent } from "expo";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
@@ -8,10 +9,12 @@ import { useEffect, useState } from "react";
 import { Alert, Pressable, View } from "react-native";
 
 import { Text } from "@/components/Text";
+import { useAuth } from "@/features/auth/AuthProvider";
+import { FollowButton } from "@/features/reels/FollowButton";
 import { CommentsSheet } from "@/features/reels/CommentsSheet";
 import { ShopSheet } from "@/features/reels/ShopSheet";
 import { ApiError, apiRequest } from "@/lib/api";
-import { type Reel, REEL_TOPIC_LABELS, REPORT_REASONS } from "@/lib/reels";
+import { type FollowStatus, type Reel, REEL_TOPIC_LABELS, REPORT_REASONS, timeLeft } from "@/lib/reels";
 import { colors, radius } from "@/theme/tokens";
 
 const compact = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10_000 ? 0 : 1)}k` : String(n));
@@ -64,6 +67,9 @@ const absolute = { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 } 
 
 export function ReelItem({ reel, height, active, muted, onToggleMute, bottomInset, topInset }: { reel: Reel; height: number; active: boolean; muted: boolean; onToggleMute: () => void; bottomInset: number; topInset: number }) {
   const client = useQueryClient();
+  const router = useRouter();
+  const { status: auth } = useAuth();
+  const [follow, setFollow] = useState<FollowStatus>(reel.followStatus);
   const [liked, setLiked] = useState(reel.liked);
   const [likes, setLikes] = useState(reel.likes);
   const [comments, setComments] = useState(reel.comments);
@@ -71,6 +77,10 @@ export function ReelItem({ reel, height, active, muted, onToggleMute, bottomInse
   const [showShop, setShowShop] = useState(false);
 
   const toggleLike = () => {
+    if (auth !== "authenticated") {
+      router.push("/auth/login");
+      return;
+    }
     const next = !liked;
     setLiked(next);
     setLikes((n) => Math.max(0, n + (next ? 1 : -1)));
@@ -129,9 +139,19 @@ export function ReelItem({ reel, height, active, muted, onToggleMute, bottomInse
             {REEL_TOPIC_LABELS[reel.topic]}
           </Text>
         </View>
-        <Text variant="body" style={{ color: colors.cream, fontWeight: "600" }}>
-          {reel.author}
-        </Text>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+          <Pressable accessibilityRole="link" accessibilityLabel={`View ${reel.author}'s profile`} onPress={() => router.push({ pathname: "/reel/author/[key]", params: { key: reel.authorKey } })}>
+            <Text variant="body" style={{ color: colors.cream, fontWeight: "700" }}>
+              {reel.author}
+            </Text>
+          </Pressable>
+          {!reel.mine && reel.authorKey ? <FollowButton compact authorKey={reel.authorKey} status={follow} onChange={setFollow} /> : null}
+        </View>
+        {reel.expiresAt ? (
+          <Text variant="small" style={{ color: colors.cream, opacity: 0.85 }}>
+            {timeLeft(reel.expiresAt)}
+          </Text>
+        ) : null}
         {reel.caption ? (
           <Text variant="body" numberOfLines={3} style={{ color: colors.cream }}>
             {reel.caption}

@@ -6,7 +6,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button } from "@/components/Button";
 import { ErrorState, Loading } from "@/components/QueryState";
-import { SignInPrompt } from "@/components/SignInPrompt";
 import { Text } from "@/components/Text";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { ReelItem } from "@/features/reels/ReelItem";
@@ -40,9 +39,6 @@ export default function ReelsScreen() {
 
   const body = () => {
     if (status === "loading") return <Loading />;
-    if (status === "anonymous") {
-      return <SignInPrompt icon="play-circle-outline" title="Watch and share garden reels" text="Sign in to watch real gardens from our community, like, comment and post your own." />;
-    }
     if (off) {
       return (
         <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 32, gap: 10 }}>
@@ -96,7 +92,7 @@ export default function ReelsScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.forestDeep }}>
-      {status === "authenticated" && !off ? (
+      {!off ? (
         <View style={{ position: "absolute", top: 0, left: 0, right: 0, zIndex: 10, paddingTop: insets.top + 8 }} pointerEvents="box-none">
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingLeft: 64, paddingRight: 76, gap: 8, alignItems: "center", height: 48 }}>
             {([null, ...REEL_TOPICS] as (ReelTopic | null)[]).map((id) => {
@@ -118,7 +114,7 @@ export default function ReelsScreen() {
           </ScrollView>
         </View>
       ) : null}
-      {status !== "authenticated" || off || reels.length === 0 ? (
+      {off || reels.length === 0 ? (
         <View style={{ flex: 1, backgroundColor: colors.cream, paddingTop: insets.top + 12 }}>
           <View style={{ paddingHorizontal: 20 }}>
             <Text variant="eyebrow">Fernwood</Text>
