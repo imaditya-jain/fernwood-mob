@@ -6,7 +6,7 @@ import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { useEffect, useState } from "react";
-import { Alert, Pressable, View } from "react-native";
+import { Alert, Pressable, StyleSheet, View } from "react-native";
 
 import { Text } from "@/components/Text";
 import { useAuth } from "@/features/auth/AuthProvider";
@@ -70,6 +70,8 @@ export function ReelItem({ reel, height, active, muted, onToggleMute, bottomInse
   const router = useRouter();
   const { status: auth } = useAuth();
   const [follow, setFollow] = useState<FollowStatus>(reel.followStatus);
+  // Tall media (9:16, 7:11) fills the screen; squarer media is shown whole.
+  const tall = reel.aspectRatio <= 0.7;
   const [liked, setLiked] = useState(reel.liked);
   const [likes, setLikes] = useState(reel.likes);
   const [comments, setComments] = useState(reel.comments);
@@ -125,11 +127,17 @@ export function ReelItem({ reel, height, active, muted, onToggleMute, bottomInse
 
   return (
     <View style={{ height, backgroundColor: colors.forestDeep }}>
-      {reel.kind === "video" ? (
-        <VideoLayer url={reel.mediaUrl} active={active} muted={muted} />
-      ) : (
-        <Image source={{ uri: reel.mediaUrl }} style={{ flex: 1 }} contentFit="cover" accessibilityLabel={reel.caption || `Photo by ${reel.author}`} />
-      )}
+      <View style={{ flex: 1, justifyContent: "center" }}>
+        {/* A wide or square picture keeps its own shape on a soft blurred copy of itself, like Instagram. */}
+        {!tall && reel.kind === "image" ? <Image source={{ uri: reel.mediaUrl }} style={StyleSheet.absoluteFill} contentFit="cover" blurRadius={40} /> : null}
+        <View style={tall ? { flex: 1 } : { width: "100%", aspectRatio: reel.aspectRatio }}>
+          {reel.kind === "video" ? (
+            <VideoLayer url={reel.mediaUrl} active={active} muted={muted} />
+          ) : (
+            <Image source={{ uri: reel.mediaUrl }} style={{ flex: 1 }} contentFit="cover" accessibilityLabel={reel.caption || `Photo by ${reel.author}`} />
+          )}
+        </View>
+      </View>
 
       <LinearGradient pointerEvents="none" colors={["transparent", "rgba(26,44,22,0.82)"]} style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 260 }} />
 

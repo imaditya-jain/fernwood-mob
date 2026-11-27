@@ -15,13 +15,13 @@ import { Text } from "@/components/Text";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { ApiError, apiRequest } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
-import { REEL_LIMITS, REEL_TOPIC_LABELS, REEL_TOPICS, type ReelTopic } from "@/lib/reels";
+import { REEL_ASPECT, REEL_LIMITS, REEL_TOPIC_LABELS, REEL_TOPICS, type ReelTopic } from "@/lib/reels";
 import { useProducts } from "@/lib/shopify/hooks";
 import { colors, fonts, radius } from "@/theme/tokens";
 
 type Picked =
-  | { kind: "image"; uri: string; contentType: "image/jpeg"; sizeBytes: number }
-  | { kind: "video"; uri: string; contentType: "video/mp4" | "video/quicktime"; sizeBytes: number; durationMs: number };
+  | { kind: "image"; uri: string; contentType: "image/jpeg"; sizeBytes: number; aspectRatio: number }
+  | { kind: "video"; uri: string; contentType: "video/mp4" | "video/quicktime"; sizeBytes: number; durationMs: number; aspectRatio: number };
 
 type Created = { id: string; upload: { uploadUrl: string; headers: Record<string, string> } };
 
@@ -30,16 +30,20 @@ const megabytes = (bytes: number) => `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 const sizeOf = async (uri: string) => (await (await fetch(uri)).blob()).size;
 
 /** Shrinks a picture until it fits the limit, trying smaller sizes and lower quality in turn. */
-async function fitImage(uri: string): Promise<Picked> {
+async function fitImage(uri: string, aspectRatio: number): Promise<Picked> {
   for (const [width, compress] of [[1440, 0.82], [1280, 0.7], [1080, 0.6], [900, 0.5]] as const) {
     const result = await manipulateAsync(uri, [{ resize: { width } }], { compress, format: SaveFormat.JPEG });
     const sizeBytes = await sizeOf(result.uri);
-    if (sizeBytes <= REEL_LIMITS.imageBytes) return { kind: "image", uri: result.uri, contentType: "image/jpeg", sizeBytes };
+    if (sizeBytes <= REEL_LIMITS.imageBytes) return { kind: "image", uri: result.uri, contentType: "image/jpeg", sizeBytes, aspectRatio };
   }
   throw new Error(`That picture is still bigger than ${megabytes(REEL_LIMITS.imageBytes)} after shrinking. Please choose another.`);
 }
 
 async function describe(asset: ImagePicker.ImagePickerAsset): Promise<Picked> {
+  const aspectRatio = asset.width > 0 && asset.height > 0 ? asset.width / asset.height : 0;
+  if (aspectRatio < REEL_ASPECT.min || aspectRatio > REEL_ASPECT.max) {
+    throw new Error("Please choose a picture or video between 4:9 (tall) and 16:9 (wide). 1:1, 4:5, 7:11, 9:16 and 16:9 all work.");
+  }
   if (asset.type === "video") {
     const durationMs = asset.duration ?? 0;
     if (durationMs <= 0) throw new Error("We couldn't read the length of that video.");
@@ -49,9 +53,9 @@ async function describe(asset: ImagePicker.ImagePickerAsset): Promise<Picked> {
       throw new Error(`That video is ${megabytes(sizeBytes)}. Videos can be up to ${megabytes(REEL_LIMITS.videoBytes)}: try a shorter or lower-quality clip.`);
     }
     const quicktime = asset.mimeType === "video/quicktime" || /\.mov$/i.test(asset.uri);
-    return { kind: "video", uri: asset.uri, contentType: quicktime ? "video/quicktime" : "video/mp4", sizeBytes, durationMs };
+    return { kind: "video", uri: asset.uri, contentType: quicktime ? "video/quicktime" : "video/mp4", sizeBytes, durationMs, aspectRatio };
   }
-  return fitImage(asset.uri);
+  return fitImage(asset.uri, aspectRatio);
 }
 
 function VideoPreview({ uri }: { uri: string }) {
@@ -168,6 +172,7 @@ export default function NewReelScreen() {
           kind: picked.kind,
           contentType: picked.contentType,
           sizeBytes: picked.sizeBytes,
+          aspectRatio: picked.aspectRatio,
           ...(picked.kind === "video" ? { durationMs: picked.durationMs } : {}),
           caption: caption.trim(),
           topic,
@@ -213,7 +218,7 @@ export default function NewReelScreen() {
           accessibilityLabel={picked ? "Choose a different photo or video" : "Choose a photo or video"}
           onPress={() => void choose()}
           disabled={picking}
-          style={{ height: 320, borderRadius: radius.lg, overflow: "hidden", backgroundColor: colors.sageLight, alignItems: "center", justifyContent: "center" }}
+          style={{ width: "100%", aspectRatio: picked ? picked.aspectRatio : 1.25, maxHeight: 460, alignSelf: "center", borderRadius: radius.xl, overflow: "hidden", backgroundColor: colors.sageLight, alignItems: "center", justifyContent: "center" }}
         >
           {picked?.kind === "image" ? (
             <Image source={{ uri: picked.uri }} style={{ width: "100%", height: "100%" }} contentFit="cover" />

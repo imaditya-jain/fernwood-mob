@@ -7,6 +7,7 @@ import Animated, { FadeInDown, LinearTransition } from "react-native-reanimated"
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button } from "@/components/Button";
+import { Glass } from "@/components/Glass";
 import { Text } from "@/components/Text";
 import { useCart } from "@/features/cart/CartProvider";
 import { MAX_LINE_QUANTITY } from "@/lib/cart";
@@ -105,7 +106,7 @@ export default function CartScreen() {
           </Animated.View>
         ))}
       </ScrollView>
-      <View style={[styles.footer, { paddingBottom: tabSpace }]}>
+      <Glass tint="dark" intensity={50} style={[styles.footer, { marginBottom: tabSpace - 12 }]}>
         {error ? (
           <Text accessibilityRole="alert" variant="small" style={{ color: "#f4b8a0", marginBottom: 8 }}>
             {error}
@@ -128,7 +129,7 @@ export default function CartScreen() {
           loading={busy}
           onPress={() => void WebBrowser.openBrowserAsync(cart.checkoutUrl)}
         />
-      </View>
+      </Glass>
     </View>
   );
 }
@@ -136,11 +137,11 @@ export default function CartScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.forest },
   empty: { alignItems: "center", justifyContent: "center", padding: 32 },
-  line: { flexDirection: "row", gap: 14, backgroundColor: "rgba(250,243,229,0.07)", borderRadius: radius.lg, padding: 12 },
+  line: { flexDirection: "row", gap: 14, backgroundColor: "rgba(250,243,229,0.08)", borderRadius: radius.xl, padding: 12, borderWidth: StyleSheet.hairlineWidth, borderColor: "rgba(250,243,229,0.18)" },
   thumb: { width: 84, height: 104, borderRadius: radius.md, backgroundColor: colors.sand },
   row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 10 },
   stepper: { flexDirection: "row", alignItems: "center", borderRadius: radius.pill, borderWidth: 1, borderColor: "rgba(250,243,229,0.3)" },
   stepBtn: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
   qty: { minWidth: 24, textAlign: "center", color: colors.cream },
-  footer: { padding: 20, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: "rgba(250,243,229,0.25)" },
+  footer: { marginHorizontal: 16, padding: 18, borderRadius: radius.xl },
 });

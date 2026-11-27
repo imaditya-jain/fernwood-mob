@@ -8,6 +8,9 @@ export const REEL_LIMITS = {
   productLinks: 4,
 } as const;
 
+/** Shapes allowed, as width / height: 4:9 (tall) up to 16:9 (wide). 1:1, 4:5, 7:11 and 9:16 all fit. */
+export const REEL_ASPECT = { min: 4 / 9, max: 16 / 9 } as const;
+
 export const REEL_TOPICS = ["gardening", "home-planting", "landscaping"] as const;
 export type ReelTopic = (typeof REEL_TOPICS)[number];
 
@@ -32,6 +35,8 @@ export type Reel = {
   followStatus: FollowStatus;
   mediaUrl: string;
   durationMs: number | null;
+  /** Width divided by height. */
+  aspectRatio: number;
   caption: string;
   topic: ReelTopic;
   author: string;
