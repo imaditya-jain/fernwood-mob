@@ -294,6 +294,12 @@ export default function DoctorScreen() {
           <Loading />
         ) : status !== "authenticated" ? (
           <SignInPrompt icon="medkit-outline" title="Sign in to check your plant" text="The Plant Doctor looks at your photo and builds a care plan. A free account keeps your checks together." />
+        ) : history.isError && !missing ? (
+          // A failed request is not "coming soon": say what went wrong and let the person retry.
+          <View style={[styles.card, { alignItems: "center", gap: 10 }]}>
+            <Text variant="title">{friendly(history.error)}</Text>
+            <Button label="Try again" variant="outline" onPress={() => void history.refetch()} />
+          </View>
         ) : !enabled ? (
           <View style={[styles.card, { alignItems: "center" }]}>
             <Text variant="title">Plant Doctor is coming soon</Text>
