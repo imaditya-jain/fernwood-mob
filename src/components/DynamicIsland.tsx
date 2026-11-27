@@ -14,7 +14,7 @@ import { colors, fonts } from "@/theme/tokens";
 
 type IconName = React.ComponentProps<typeof Ionicons>["name"];
 
-const COLLAPSED = { width: 118, height: 34, radius: 17 } as const;
+const COLLAPSED = { width: 140, height: 40, radius: 20 } as const;
 const EXPANDED_HEIGHT = 128;
 const SPRING = { damping: 20, stiffness: 230, mass: 0.7 } as const;
 
@@ -35,7 +35,9 @@ export function DynamicIsland() {
 
   const cartCount = cart?.totalQuantity ?? 0;
   const hasHardwareIsland = insets.top >= 51;
-  const top = hasHardwareIsland ? 11 : Math.max(4, Math.round((insets.top - COLLAPSED.height) / 2));
+  // Phones without a hardware island (Samsung and most Android): sit just BELOW the status bar, where a tap is not
+  // competing with the system's pull-down gesture, instead of inside it.
+  const top = hasHardwareIsland ? 11 : insets.top + 6;
   const expandedWidth = Math.min(screenWidth - 32, 360);
 
   // Everything below runs on the UI thread and nothing is mounted or unmounted mid-animation, so the pill
@@ -85,6 +87,7 @@ export function DynamicIsland() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Open quick menu"
+              hitSlop={{ top: 10, bottom: 14, left: 24, right: 24 }}
               accessible={!open}
               onPress={() => toggle(true)}
               style={{ height: COLLAPSED.height, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 }}

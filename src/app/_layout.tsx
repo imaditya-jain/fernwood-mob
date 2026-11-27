@@ -24,6 +24,8 @@ import { JungleIntro } from "@/features/intro/JungleIntro";
 import { prefetchStorefront } from "@/lib/shopify/prefetch";
 import { PushRegistration } from "@/features/push/PushRegistration";
 import { FlyLeafHost, lastTouch } from "@/features/cart/FlyLeaf";
+import { UploadBanner } from "@/features/reels/UploadBanner";
+import { UploadProvider } from "@/features/reels/UploadProvider";
 import { CartProvider } from "@/features/cart/CartProvider";
 import { WishlistProvider } from "@/features/wishlist/WishlistProvider";
 import { colors } from "@/theme/tokens";
@@ -78,6 +80,7 @@ export default function RootLayout() {
       <AuthProvider>
       <WishlistProvider>
       <CartProvider>
+      <UploadProvider>
       <PushRegistration />
       <StatusBar style="dark" />
       <View
@@ -123,7 +126,9 @@ export default function RootLayout() {
         <Stack.Screen name="auth/forgot-password" />
       </Stack>
       <FlyLeafHost />
+      <UploadBanner />
       </View>
+      </UploadProvider>
       </CartProvider>
       </WishlistProvider>
       </AuthProvider>

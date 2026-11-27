@@ -18,6 +18,7 @@ import { useAuth } from "@/features/auth/AuthProvider";
 import { ApiError, apiRequest } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
 import { REEL_ASPECT, REEL_LIMITS, REEL_TOPIC_LABELS, REEL_TOPICS, type ReelTopic } from "@/lib/reels";
+import { useUpload } from "@/features/reels/UploadProvider";
 import { ProductPicker } from "@/features/reels/ProductPicker";
 import { useProducts } from "@/lib/shopify/hooks";
 import { colors, fonts, radius } from "@/theme/tokens";
@@ -79,7 +80,7 @@ export default function NewReelScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { mode } = useLocalSearchParams<{ mode?: "photo" | "video" }>();
-  const client = useQueryClient();
+  const { start } = useUpload();
   const { status } = useAuth();
   const { data: catalogue } = useProducts();
   const [picked, setPicked] = useState<Picked | null>(null);
@@ -109,53 +110,25 @@ export default function NewReelScreen() {
     }
   };
 
-  const submit = async () => {
+  const submit = () => {
     if (!picked || !topic) return;
-    setError(null);
-    setBusy("uploading");
-    let created: Created | null = null;
-    try {
-      created = await apiRequest<Created>("/api/reels", {
-        method: "POST",
-        json: {
-          kind: picked.kind,
-          contentType: picked.contentType,
-          sizeBytes: picked.sizeBytes,
-          aspectRatio: picked.aspectRatio,
-          ...(picked.kind === "video" ? { durationMs: picked.durationMs } : {}),
-          caption: caption.trim(),
-          topic,
-          productHandles: handles,
-        },
-      });
-      // A native streamed upload straight from the file: no blob is built in JavaScript, and it works for big videos.
-      const sent = await new File(picked.uri).upload(created.upload.uploadUrl, {
-        httpMethod: "PUT",
-        uploadType: UploadType.BINARY_CONTENT,
-        headers: created.upload.headers,
-        mimeType: picked.contentType,
-      });
-      if (sent.status < 200 || sent.status >= 300) throw new Error("The upload didn't go through. Please try again.");
-      await apiRequest(`/api/reels/${created.id}/complete`, { method: "POST" });
-      void client.invalidateQueries({ queryKey: ["reels-mine"] });
-      Alert.alert(picked.kind === "video" ? "Your reel is live" : "Your post is live", picked.kind === "video" ? "Everyone can watch it now. Reels disappear after 24 hours." : "Everyone can see it now.", [
-        { text: "OK", onPress: () => router.replace("/reel/mine") },
-      ]);
-    } catch (caught) {
-      const detail = caught instanceof ApiError && caught.fields?.length ? caught.fields.map((f) => `${f.path}: ${f.message}`).join("\n") : null;
-      const message =
-        caught instanceof ApiError && (caught.status === 404 || caught.code === "reels_not_configured")
-          ? "Reels aren't switched on for this server yet. Please try again later."
-          : detail
-            ? `Some details were not accepted:\n${detail}`
-            : caught instanceof ApiError || caught instanceof Error
-              ? caught.message
-              : "Something went wrong. Please try again.";
-      setError(message);
-      Alert.alert("Couldn't post your reel", message);
-    } finally {
-      setBusy("idle");
+    const started = start({
+      kind: picked.kind,
+      uri: picked.uri,
+      contentType: picked.contentType,
+      sizeBytes: picked.sizeBytes,
+      aspectRatio: picked.aspectRatio,
+      ...(picked.kind === "video" ? { durationMs: picked.durationMs } : {}),
+      caption: caption.trim(),
+      topic,
+      productHandles: handles,
+    });
+    if (!started) {
+      setError("Your other post is still uploading. Please wait for it to finish.");
+      return;
     }
+    // Back to the feed at once; the progress strip keeps running on every screen.
+    router.navigate("/reels");
   };
 
   const ready = picked !== null && topic !== null && busy === "idle";
@@ -268,7 +241,7 @@ export default function NewReelScreen() {
             {error}
           </Text>
         ) : null}
-        <Button label={busy === "uploading" ? "Uploading…" : "Share"} loading={busy !== "idle"} disabled={!ready} onPress={() => void submit()} />
+        <Button label="Share" loading={false} disabled={!ready} onPress={submit} />
         <Text variant="small" style={{ textAlign: "center" }}>
           Your post goes live straight away. Please only share your own gardening, home planting and landscaping; posts that people report are hidden automatically.
         </Text>
