@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useLocalSearchParams } from "expo-router";
 import { FlatList, RefreshControl, ScrollView, StyleSheet, TextInput, View, Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -13,6 +14,13 @@ export default function ShopScreen() {
   const insets = useSafeAreaInsets();
   const { data, isPending, isError, refetch, isRefetching } = useProducts();
   const [query, setQuery] = useState("");
+  const { focus } = useLocalSearchParams<{ focus?: string }>();
+  const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
+  useEffect(() => {
+    if (!focus) return undefined;
+    const timer = setTimeout(() => inputRef.current?.focus(), 250);
+    return () => clearTimeout(timer);
+  }, [focus]);
   const [category, setCategory] = useState<string | null>(null);
 
   const categories = useMemo(() => [...new Set((data ?? []).map((p) => p.category).filter(Boolean))], [data]);
@@ -35,6 +43,7 @@ export default function ShopScreen() {
         <View style={styles.search}>
           <Ionicons name="search" size={18} color={colors.muted} />
           <TextInput
+            ref={inputRef}
             value={query}
             onChangeText={setQuery}
             placeholder="Search plants, pots, tools"
@@ -82,6 +91,10 @@ export default function ShopScreen() {
           columnWrapperStyle={{ gap: 14 }}
           contentContainerStyle={{ padding: 20, gap: 14, paddingBottom: 40 }}
           showsVerticalScrollIndicator={false}
+          initialNumToRender={8}
+          maxToRenderPerBatch={8}
+          windowSize={7}
+          removeClippedSubviews
           refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={() => void refetch()} tintColor={colors.forest} />}
           ListEmptyComponent={
             <View style={{ padding: 32, alignItems: "center" }}>

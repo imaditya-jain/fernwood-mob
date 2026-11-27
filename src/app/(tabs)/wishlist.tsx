@@ -58,6 +58,10 @@ export default function WishlistScreen() {
           columnWrapperStyle={{ gap: 14 }}
           contentContainerStyle={{ padding: 20, gap: 14, paddingBottom: 40 }}
           showsVerticalScrollIndicator={false}
+          initialNumToRender={8}
+          maxToRenderPerBatch={8}
+          windowSize={7}
+          removeClippedSubviews
           refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={() => void query.refetch()} tintColor={colors.forest} />}
           renderItem={({ item }) => <ProductCard product={item} />}
         />

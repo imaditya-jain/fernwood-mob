@@ -57,7 +57,8 @@
           "cameraPermission": "Fernwood uses the camera so you can photograph your plant for the Plant Doctor.",
           "microphonePermission": false
         }
-      ]
+      ],
+      "expo-video"
     ],
     "scheme": "fernwood",
     "experiments": {

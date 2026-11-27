@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
+import { memo } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { Text } from "@/components/Text";
@@ -11,7 +12,7 @@ import { isGift } from "@/lib/gift";
 import type { Product } from "@/lib/types";
 import { colors, radius, shadow } from "@/theme/tokens";
 
-export function ProductCard({ product, width }: { product: Product; width?: number }) {
+function ProductCardView({ product, width }: { product: Product; width?: number }) {
   const { add, busy } = useCart();
   const router = useRouter();
   return (
@@ -79,6 +80,8 @@ export function ProductCard({ product, width }: { product: Product; width?: numb
     </View>
   );
 }
+
+export const ProductCard = memo(ProductCardView);
 
 const styles = StyleSheet.create({
   card: { flex: 1, backgroundColor: colors.card, borderRadius: radius.lg, overflow: "hidden", ...shadow.card },

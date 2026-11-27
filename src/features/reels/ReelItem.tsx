@@ -1,0 +1,173 @@
+import { Ionicons } from "@expo/vector-icons";
+import { useQueryClient } from "@tanstack/react-query";
+import { useEvent } from "expo";
+import { Image } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
+import { useVideoPlayer, VideoView } from "expo-video";
+import { useEffect, useState } from "react";
+import { Alert, Pressable, View } from "react-native";
+
+import { Text } from "@/components/Text";
+import { CommentsSheet } from "@/features/reels/CommentsSheet";
+import { ShopSheet } from "@/features/reels/ShopSheet";
+import { ApiError, apiRequest } from "@/lib/api";
+import { type Reel, REEL_TOPIC_LABELS, REPORT_REASONS } from "@/lib/reels";
+import { colors, radius } from "@/theme/tokens";
+
+const compact = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10_000 ? 0 : 1)}k` : String(n));
+
+function RailButton({ icon, label, count, onPress, color = colors.cream }: { icon: React.ComponentProps<typeof Ionicons>["name"]; label: string; count?: number; onPress: () => void; color?: string }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={6} style={{ alignItems: "center", gap: 2 }}>
+      <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: "rgba(26,44,22,0.45)", alignItems: "center", justifyContent: "center" }}>
+        <Ionicons name={icon} size={26} color={color} />
+      </View>
+      {count !== undefined ? (
+        <Text variant="small" style={{ color: colors.cream, fontWeight: "600" }}>
+          {compact(count)}
+        </Text>
+      ) : null}
+    </Pressable>
+  );
+}
+
+function VideoLayer({ url, active, muted }: { url: string; active: boolean; muted: boolean }) {
+  const player = useVideoPlayer(url, (p) => {
+    p.loop = true;
+  });
+  const { isPlaying } = useEvent(player, "playingChange", { isPlaying: player.playing });
+  useEffect(() => {
+    player.muted = muted;
+  }, [player, muted]);
+  useEffect(() => {
+    if (active) player.play();
+    else player.pause();
+  }, [active, player]);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={isPlaying ? "Pause video" : "Play video"}
+      onPress={() => (player.playing ? player.pause() : player.play())}
+      style={{ flex: 1 }}
+    >
+      <VideoView player={player} style={{ flex: 1 }} contentFit="cover" nativeControls={false} surfaceType="textureView" />
+      {!isPlaying && active ? (
+        <View pointerEvents="none" style={{ ...absolute, alignItems: "center", justifyContent: "center" }}>
+          <Ionicons name="play" size={64} color="rgba(250,243,229,0.85)" />
+        </View>
+      ) : null}
+    </Pressable>
+  );
+}
+
+const absolute = { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 } as const;
+
+export function ReelItem({ reel, height, active, muted, onToggleMute, bottomInset, topInset }: { reel: Reel; height: number; active: boolean; muted: boolean; onToggleMute: () => void; bottomInset: number; topInset: number }) {
+  const client = useQueryClient();
+  const [liked, setLiked] = useState(reel.liked);
+  const [likes, setLikes] = useState(reel.likes);
+  const [comments, setComments] = useState(reel.comments);
+  const [showComments, setShowComments] = useState(false);
+  const [showShop, setShowShop] = useState(false);
+
+  const toggleLike = () => {
+    const next = !liked;
+    setLiked(next);
+    setLikes((n) => Math.max(0, n + (next ? 1 : -1)));
+    apiRequest<{ liked: boolean; likes: number }>(`/api/reels/${reel.id}/like`, { method: next ? "POST" : "DELETE" })
+      .then((result) => {
+        setLiked(result.liked);
+        setLikes(result.likes);
+      })
+      .catch((error: unknown) => {
+        setLiked(!next);
+        setLikes((n) => Math.max(0, n + (next ? -1 : 1)));
+        Alert.alert("Couldn't do that", error instanceof ApiError ? error.message : "Please try again.");
+      });
+  };
+
+  const report = () =>
+    Alert.alert("Report this reel", "Why are you reporting it?", [
+      ...REPORT_REASONS.map((reason) => ({
+        text: reason.label,
+        onPress: () => {
+          apiRequest<void>(`/api/reels/${reel.id}/report`, { method: "POST", json: { reason: reason.id } })
+            .then(() => Alert.alert("Thank you", "We'll take a look."))
+            .catch((error: unknown) => Alert.alert("Couldn't report", error instanceof ApiError ? error.message : "Please try again."));
+        },
+      })),
+      { text: "Cancel", style: "cancel" as const },
+    ]);
+
+  const remove = () =>
+    Alert.alert("Delete this reel?", "It will be removed for everyone.", [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Delete",
+        style: "destructive",
+        onPress: () => {
+          apiRequest<void>(`/api/reels/${reel.id}`, { method: "DELETE" })
+            .then(() => client.invalidateQueries({ queryKey: ["reels"] }))
+            .catch((error: unknown) => Alert.alert("Couldn't delete", error instanceof ApiError ? error.message : "Please try again."));
+        },
+      },
+    ]);
+
+  return (
+    <View style={{ height, backgroundColor: colors.forestDeep }}>
+      {reel.kind === "video" ? (
+        <VideoLayer url={reel.mediaUrl} active={active} muted={muted} />
+      ) : (
+        <Image source={{ uri: reel.mediaUrl }} style={{ flex: 1 }} contentFit="cover" accessibilityLabel={reel.caption || `Photo by ${reel.author}`} />
+      )}
+
+      <LinearGradient pointerEvents="none" colors={["transparent", "rgba(26,44,22,0.82)"]} style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 260 }} />
+
+      <View pointerEvents="box-none" style={{ position: "absolute", left: 16, right: 80, bottom: bottomInset + 20, gap: 8 }}>
+        <View style={{ alignSelf: "flex-start", backgroundColor: "rgba(250,243,229,0.2)", borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 4 }}>
+          <Text variant="small" style={{ color: colors.cream }}>
+            {REEL_TOPIC_LABELS[reel.topic]}
+          </Text>
+        </View>
+        <Text variant="body" style={{ color: colors.cream, fontWeight: "600" }}>
+          {reel.author}
+        </Text>
+        {reel.caption ? (
+          <Text variant="body" numberOfLines={3} style={{ color: colors.cream }}>
+            {reel.caption}
+          </Text>
+        ) : null}
+      </View>
+
+      <View style={{ position: "absolute", right: 12, bottom: bottomInset + 20, gap: 16 }}>
+        <RailButton icon={liked ? "heart" : "heart-outline"} color={liked ? colors.clay : colors.cream} label={liked ? "Unlike" : "Like"} count={likes} onPress={toggleLike} />
+        <RailButton icon="chatbubble-outline" label="Comments" count={comments} onPress={() => setShowComments(true)} />
+        {reel.kind === "video" ? <RailButton icon={muted ? "volume-mute" : "volume-high"} label={muted ? "Turn sound on" : "Turn sound off"} onPress={onToggleMute} /> : null}
+        <RailButton icon={reel.mine ? "trash-outline" : "flag-outline"} label={reel.mine ? "Delete reel" : "Report reel"} onPress={reel.mine ? remove : report} />
+      </View>
+
+      <ShopSheet products={reel.products} visible={showShop} onClose={() => setShowShop(false)} />
+      <CommentsSheet reelId={reel.id} visible={showComments} onClose={() => setShowComments(false)} onCountChange={(delta) => setComments((n) => Math.max(0, n + delta))} />
+      {reel.products.length > 0 ? <ShopCornerButton top={topInset + 8} count={reel.products.length} onPress={() => setShowShop(true)} /> : null}
+    </View>
+  );
+}
+
+/** Small corner button: it keeps the picture clear, and the products are one tap away. */
+function ShopCornerButton({ count, top, onPress }: { count: number; top: number; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`Shop this reel, ${count} ${count === 1 ? "product" : "products"}`}
+      onPress={onPress}
+      style={{ position: "absolute", top, right: 12, width: 48, height: 48, borderRadius: 24, backgroundColor: colors.cream, alignItems: "center", justifyContent: "center" }}
+    >
+      <Ionicons name="bag-handle-outline" size={24} color={colors.forest} />
+      <View style={{ position: "absolute", top: -2, right: -2, minWidth: 20, height: 20, borderRadius: 10, backgroundColor: colors.clay, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 }}>
+        <Text variant="small" style={{ color: colors.cream, fontSize: 11, lineHeight: 14, fontWeight: "700" }}>
+          {count}
+        </Text>
+      </View>
+    </Pressable>
+  );
+}

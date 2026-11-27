@@ -1,6 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
-import { type ColorValue, Platform } from "react-native";
+import { type ColorValue, Platform, View } from "react-native";
+
+import { DynamicIsland } from "@/components/DynamicIsland";
 
 import { useCart } from "@/features/cart/CartProvider";
 import { colors, fonts } from "@/theme/tokens";
@@ -18,6 +20,7 @@ export default function TabsLayout() {
   const { cart } = useCart();
   const count = cart?.totalQuantity ?? 0;
   return (
+    <View style={{ flex: 1 }}>
     <Tabs
       screenOptions={{
         headerShown: false,
@@ -34,6 +37,7 @@ export default function TabsLayout() {
     >
       <Tabs.Screen name="index" options={tab("Home", "leaf-outline", "leaf")} />
       <Tabs.Screen name="shop" options={tab("Shop", "storefront-outline", "storefront")} />
+      <Tabs.Screen name="reels" options={tab("Reels", "play-circle-outline", "play-circle")} />
       <Tabs.Screen
         name="cart"
         options={{
@@ -42,8 +46,11 @@ export default function TabsLayout() {
           tabBarBadgeStyle: { backgroundColor: colors.clay, color: colors.cream, fontFamily: fonts.bodySemibold },
         }}
       />
-      <Tabs.Screen name="wishlist" options={tab("Wishlist", "heart-outline", "heart")} />
+      {/* Wishlist left the tab bar to make room for Reels; it is one tap away in the island menu. */}
+      <Tabs.Screen name="wishlist" options={{ href: null }} />
       <Tabs.Screen name="account" options={tab("Account", "person-outline", "person")} />
     </Tabs>
+    <DynamicIsland />
+    </View>
   );
 }

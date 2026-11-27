@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import * as WebBrowser from "expo-web-browser";
+import { CreateMenu } from "@/components/CreateMenu";
 import { Alert, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -34,6 +35,7 @@ export default function AccountScreen() {
   const unread = useUnreadCount();
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [creating, setCreating] = useState(false);
 
   const header = (
     <View style={{ paddingHorizontal: 20 }}>
@@ -82,13 +84,21 @@ export default function AccountScreen() {
   return (
     <View style={[styles.screen, { paddingTop: insets.top + 12 }]}>
       {header}
+      <CreateMenu visible={creating} onClose={() => setCreating(false)} />
       <ScrollView contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
         <View style={styles.profile}>
-          <View style={styles.avatar}>
-            <Text variant="title" style={{ color: colors.forest }}>
-              {`${user.firstName.charAt(0)}${user.lastName.charAt(0)}`.toUpperCase()}
-            </Text>
-          </View>
+          <Pressable accessibilityRole="button" accessibilityLabel="Create a post or reel" onPress={() => setCreating(true)}>
+            <View style={styles.avatar}>
+              <Text variant="title" style={{ color: colors.forest }}>
+                {`${user.firstName.charAt(0)}${user.lastName.charAt(0)}`.toUpperCase()}
+              </Text>
+            </View>
+            <View
+              style={{ position: "absolute", right: -2, bottom: -2, width: 24, height: 24, borderRadius: 12, backgroundColor: colors.clay, borderWidth: 2, borderColor: colors.forest, alignItems: "center", justifyContent: "center" }}
+            >
+              <Ionicons name="add" size={16} color={colors.cream} />
+            </View>
+          </Pressable>
           <View style={{ flex: 1 }}>
             <Text variant="title" style={{ color: colors.cream }}>
               {user.firstName} {user.lastName}
