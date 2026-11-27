@@ -10,6 +10,7 @@ import { Button } from "@/components/Button";
 import { Text } from "@/components/Text";
 import { useCart } from "@/features/cart/CartProvider";
 import { MAX_LINE_QUANTITY } from "@/lib/cart";
+import { AVATAR_BAND } from "@/theme/layout";
 import { colors, fonts, radius } from "@/theme/tokens";
 
 const money = (amount: string, currency: string) =>
@@ -21,7 +22,7 @@ export default function CartScreen() {
 
   if (!cart || cart.lines.length === 0) {
     return (
-      <View style={[styles.screen, styles.empty, { paddingTop: insets.top }]}>
+      <View style={[styles.screen, styles.empty, { paddingTop: insets.top + AVATAR_BAND }]}>
         <Ionicons name="bag-outline" size={44} color={colors.sage} />
         <Text variant="title" style={{ color: colors.cream, marginTop: 14 }}>
           Your cart is empty
@@ -39,7 +40,7 @@ export default function CartScreen() {
   }
 
   return (
-    <View style={[styles.screen, { paddingTop: insets.top + 12 }]}>
+    <View style={[styles.screen, { paddingTop: insets.top + 12 + AVATAR_BAND }]}>
       <Text variant="display" style={{ color: colors.cream, paddingHorizontal: 20 }}>
         Your cart
       </Text>

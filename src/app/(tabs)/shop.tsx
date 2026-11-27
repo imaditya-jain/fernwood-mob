@@ -8,6 +8,7 @@ import { ProductCard } from "@/components/ProductCard";
 import { ErrorState, Loading } from "@/components/QueryState";
 import { Text } from "@/components/Text";
 import { useProducts } from "@/lib/shopify/hooks";
+import { AVATAR_BAND } from "@/theme/layout";
 import { colors, fonts, radius } from "@/theme/tokens";
 
 export default function ShopScreen() {
@@ -34,7 +35,7 @@ export default function ShopScreen() {
   }, [data, query, category]);
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.cream, paddingTop: insets.top + 12 }}>
+    <View style={{ flex: 1, backgroundColor: colors.cream, paddingTop: insets.top + 12 + AVATAR_BAND }}>
       <View style={{ paddingHorizontal: 20 }}>
         <Text variant="eyebrow">Fernwood</Text>
         <Text variant="display" style={{ marginTop: 4 }}>

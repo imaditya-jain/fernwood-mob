@@ -12,6 +12,7 @@ import { useAuth } from "@/features/auth/AuthProvider";
 import { useWishlist } from "@/features/wishlist/WishlistProvider";
 import { apiRequest } from "@/lib/api";
 import type { Product } from "@/lib/types";
+import { AVATAR_BAND } from "@/theme/layout";
 import { colors } from "@/theme/tokens";
 
 export default function WishlistScreen() {
@@ -27,7 +28,7 @@ export default function WishlistScreen() {
   });
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.cream, paddingTop: insets.top + 12 }}>
+    <View style={{ flex: 1, backgroundColor: colors.cream, paddingTop: insets.top + 12 + AVATAR_BAND }}>
       <View style={{ paddingHorizontal: 20 }}>
         <Text variant="eyebrow">Fernwood</Text>
         <Text variant="display" style={{ marginTop: 4 }}>

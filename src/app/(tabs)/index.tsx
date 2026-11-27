@@ -10,6 +10,7 @@ import { Button } from "@/components/Button";
 import { ProductCard } from "@/components/ProductCard";
 import { Text } from "@/components/Text";
 import { useBestSellers, useCollections } from "@/lib/shopify/hooks";
+import { AVATAR_BAND } from "@/theme/layout";
 import { colors, fonts, radius, shadow } from "@/theme/tokens";
 
 const CARD_W = 220;
@@ -43,7 +44,7 @@ export default function HomeScreen() {
           colors={["rgba(26,44,22,0.35)", "rgba(26,44,22,0.2)", "rgba(26,44,22,0.85)"]}
           style={StyleSheet.absoluteFill}
         />
-        <Animated.View entering={FadeInDown.duration(700)} style={[styles.heroText, { paddingTop: insets.top + 24 }]}>
+        <Animated.View entering={FadeInDown.duration(700)} style={[styles.heroText, { paddingTop: insets.top + 24 + AVATAR_BAND }]}>
           <Text variant="eyebrow" style={{ color: colors.sage }}>
             Nursery-grown · delivered with care
           </Text>

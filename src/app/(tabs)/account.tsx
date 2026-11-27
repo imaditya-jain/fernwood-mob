@@ -13,6 +13,7 @@ import { Text } from "@/components/Text";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { useUnreadCount } from "@/features/notifications/useUnreadCount";
 import { ApiError, apiRequest } from "@/lib/api";
+import { AVATAR_BAND } from "@/theme/layout";
 import { colors, radius, shadow } from "@/theme/tokens";
 
 const SITE = process.env.EXPO_PUBLIC_API_URL ?? "";
@@ -46,10 +47,10 @@ export default function AccountScreen() {
     </View>
   );
 
-  if (status === "loading") return <View style={[styles.screen, { paddingTop: insets.top + 12 }]}>{header}<Loading /></View>;
+  if (status === "loading") return <View style={[styles.screen, { paddingTop: insets.top + 12 + AVATAR_BAND }]}>{header}<Loading /></View>;
   if (status === "anonymous" || !user) {
     return (
-      <View style={[styles.screen, { paddingTop: insets.top + 12 }]}>
+      <View style={[styles.screen, { paddingTop: insets.top + 12 + AVATAR_BAND }]}>
         {header}
         <SignInPrompt icon="person-outline" title="Welcome to Fernwood" text="Sign in to follow orders, save plants and check out faster." />
       </View>
@@ -82,7 +83,7 @@ export default function AccountScreen() {
   ];
 
   return (
-    <View style={[styles.screen, { paddingTop: insets.top + 12 }]}>
+    <View style={[styles.screen, { paddingTop: insets.top + 12 + AVATAR_BAND }]}>
       {header}
       <CreateMenu visible={creating} onClose={() => setCreating(false)} />
       <ScrollView contentContainerStyle={{ padding: 20, gap: 16, paddingBottom: 40 }} showsVerticalScrollIndicator={false}>

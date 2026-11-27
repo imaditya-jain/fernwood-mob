@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
 import { type ColorValue, Platform, View } from "react-native";
 
+import { HeaderAvatar } from "@/components/HeaderAvatar";
 import { DynamicIsland } from "@/components/DynamicIsland";
 
 import { useCart } from "@/features/cart/CartProvider";
@@ -24,6 +25,9 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
+        // Inactive tabs stop rendering, and switching tabs cross-fades instead of cutting.
+        freezeOnBlur: true,
+        animation: "fade",
         tabBarActiveTintColor: colors.forest,
         tabBarInactiveTintColor: colors.muted,
         tabBarLabelStyle: { fontFamily: fonts.bodyMedium, fontSize: 11 },
@@ -50,6 +54,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="wishlist" options={{ href: null }} />
       <Tabs.Screen name="account" options={tab("Account", "person-outline", "person")} />
     </Tabs>
+    <HeaderAvatar />
     <DynamicIsland />
     </View>
   );

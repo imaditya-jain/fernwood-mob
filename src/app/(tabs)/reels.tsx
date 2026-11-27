@@ -98,7 +98,7 @@ export default function ReelsScreen() {
     <View style={{ flex: 1, backgroundColor: colors.forestDeep }}>
       {status === "authenticated" && !off ? (
         <View style={{ position: "absolute", top: 0, left: 0, right: 0, zIndex: 10, paddingTop: insets.top + 8 }} pointerEvents="box-none">
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingLeft: 16, paddingRight: 76, gap: 8, alignItems: "center", height: 48 }}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingLeft: 64, paddingRight: 76, gap: 8, alignItems: "center", height: 48 }}>
             {([null, ...REEL_TOPICS] as (ReelTopic | null)[]).map((id) => {
               const on = topic === id;
               return (
