@@ -24,7 +24,7 @@ import { SignInPrompt } from "@/components/SignInPrompt";
 import { BackButton } from "@/components/BackButton";
 import { Text } from "@/components/Text";
 import { useAuth } from "@/features/auth/AuthProvider";
-import { ApiError, apiRequest } from "@/lib/api";
+import { ApiError, apiRequest, apiUpload } from "@/lib/api";
 import {
   type DiagnosisRecord,
   type DiagnosisSummary,
@@ -120,6 +120,7 @@ function Result({ record, onAgain }: { record: DiagnosisRecord; onAgain: () => v
               {open === index ? (
                 <View style={{ marginTop: 8, gap: 6 }}>
                   <Text variant="body" style={{ fontSize: 15 }}>{finding.evidence}</Text>
+                  {finding.likelyCauses.length > 0 ? <Text variant="small" style={{ color: colors.forest, fontFamily: fonts.bodySemibold, textTransform: "uppercase", letterSpacing: 1 }}>Why this happens</Text> : null}
                   {finding.likelyCauses.map((cause) => <Text key={cause} variant="small">• {cause}</Text>)}
                   <Text variant="small" style={{ textTransform: "uppercase", letterSpacing: 1 }}>Confidence: {finding.confidence}</Text>
                 </View>
@@ -134,6 +135,7 @@ function Result({ record, onAgain }: { record: DiagnosisRecord; onAgain: () => v
       <Steps title="This week" items={d.carePlan.thisWeek} />
       <Steps title="Keep doing" items={d.carePlan.ongoing} />
       <Steps title="Avoid" items={d.carePlan.avoid} bad />
+      <Steps title="How to prevent it" items={d.prevention ?? []} />
       <Steps title="Watch for" items={d.watchFor} />
       <Steps title="Helpful to know" items={d.questions} />
       {d.whenToGetHelp ? (
@@ -217,11 +219,11 @@ export default function DoctorScreen() {
     mutationFn: async () => {
       if (!photo) throw new Error("no photo");
       const uri = await prepare(photo);
-      const form = new FormData();
-      // React Native's FormData takes a file as { uri, name, type }; the cast is the documented way to type it.
-      form.append("photo", { uri, name: "plant.jpg", type: "image/jpeg" } as unknown as Blob);
-      if (notes.trim()) form.append("notes", notes.trim());
-      return apiRequest<DiagnosisRecord>("/api/plant-doctor", { method: "POST", form });
+      return apiUpload<DiagnosisRecord>("/api/plant-doctor", uri, {
+        fieldName: "photo",
+        mimeType: "image/jpeg",
+        ...(notes.trim() ? { parameters: { notes: notes.trim() } } : {}),
+      });
     },
     onSuccess: (record) => {
       setResult(record);

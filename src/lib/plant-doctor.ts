@@ -51,6 +51,8 @@ export type Diagnosis = {
   findings: Finding[];
   carePlan: { rightNow: string[]; thisWeek: string[]; ongoing: string[]; avoid: string[] };
   watchFor: string[];
+  /** How to stop it coming back. Older checks have none. */
+  prevention?: string[];
   /** Questions whose answers would sharpen the diagnosis. */
   questions: string[];
   whenToGetHelp: string | null;

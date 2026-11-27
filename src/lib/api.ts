@@ -1,3 +1,4 @@
+import { File, UploadType } from "expo-file-system";
 import * as SecureStore from "expo-secure-store";
 
 const BASE = process.env.EXPO_PUBLIC_API_URL ?? "";
@@ -133,6 +134,47 @@ export async function apiRequest<T>(
       } catch {
         throw new ApiError(0, "network_error", "Network problem. Check your connection and try again.");
       }
+    }
+  };
+  if (!accessToken && !(await refreshAccessToken())) {
+    throw new ApiError(401, "unauthorized", "Please sign in.");
+  }
+  let response = await send();
+  if (response.status === 401 && (await refreshAccessToken())) response = await send();
+  return parse<T>(response);
+}
+
+/**
+ * Uploads a local file as multipart through the phone's native networking. React Native's FormData file parts can
+ * fail with "Network request failed" on Android before a single byte reaches the server; this does not.
+ * Same session rules as `apiRequest`: Bearer token, one refresh-and-retry on 401, one retry on a dropped connection.
+ */
+export async function apiUpload<T>(
+  path: string,
+  fileUri: string,
+  options: { fieldName: string; mimeType: string; parameters?: Record<string, string> },
+): Promise<T> {
+  const attempt = async (): Promise<Response> => {
+    try {
+      const result = await new File(fileUri).upload(`${BASE}${path}`, {
+        httpMethod: "POST",
+        uploadType: UploadType.MULTIPART,
+        fieldName: options.fieldName,
+        mimeType: options.mimeType,
+        parameters: options.parameters ?? {},
+        headers: { "X-Fernwood-Client": "app", ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}) },
+      });
+      return new Response(result.body, { status: result.status });
+    } catch {
+      throw new ApiError(0, "network_error", "Network problem. Check your connection and try again.");
+    }
+  };
+  const send = async () => {
+    try {
+      return await attempt();
+    } catch {
+      await new Promise((resolve) => setTimeout(resolve, 700));
+      return attempt();
     }
   };
   if (!accessToken && !(await refreshAccessToken())) {
