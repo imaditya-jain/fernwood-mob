@@ -37,7 +37,7 @@ export function FlyLeafHost() {
       origin.value = { x: lastTouch.x, y: lastTouch.y };
       progress.value = 0;
       setActive(true);
-      progress.value = withTiming(1, { duration: 760, easing: Easing.inOut(Easing.cubic) }, (finished) => {
+      progress.value = withTiming(1, { duration: 2600, easing: Easing.inOut(Easing.sin) }, (finished) => {
         if (finished) {
           runOnJS(setActive)(false);
           runOnJS(Haptics.impactAsync)(Haptics.ImpactFeedbackStyle.Light);
@@ -50,18 +50,20 @@ export function FlyLeafHost() {
     };
   }, [active, origin, progress]);
 
+  // Drifts down like an autumn leaf: it lifts a little, then sways side to side (less and less) while it settles
+  // onto the cart tab, turning slowly as it goes.
   const style = useAnimatedStyle(() => {
     const p = progress.value;
-    const x = origin.value.x + (targetX - origin.value.x) * p;
-    // A gentle arc: the leaf rises first, then drops into the tab.
-    const y = origin.value.y + (targetY - origin.value.y) * p - Math.sin(Math.PI * p) * 110;
+    const sway = Math.sin(p * Math.PI * 3.5) * 22 * (1 - p);
+    const x = origin.value.x + (targetX - origin.value.x) * p + sway;
+    const y = origin.value.y + (targetY - origin.value.y) * p - Math.sin(Math.PI * Math.min(p * 1.6, 1)) * 38;
     return {
-      opacity: p < 0.88 ? 1 : 1 - (p - 0.88) / 0.12,
+      opacity: p < 0.9 ? 1 : 1 - (p - 0.9) / 0.1,
       transform: [
         { translateX: x - SIZE / 2 },
         { translateY: y - SIZE / 2 },
-        { scale: 1.15 - 0.6 * p },
-        { rotate: `${p * 200 - 20}deg` },
+        { scale: 1.1 - 0.55 * p },
+        { rotate: `${Math.sin(p * Math.PI * 3) * 38 + p * 60}deg` },
       ],
     };
   });
