@@ -138,7 +138,7 @@ export default function NewReelScreen() {
       if (sent.status < 200 || sent.status >= 300) throw new Error("The upload didn't go through. Please try again.");
       await apiRequest(`/api/reels/${created.id}/complete`, { method: "POST" });
       void client.invalidateQueries({ queryKey: ["reels-mine"] });
-      Alert.alert("Sent for review", "We'll publish your reel as soon as we've had a look. You can follow its status in My reels.", [
+      Alert.alert(picked.kind === "video" ? "Your reel is live" : "Your post is live", picked.kind === "video" ? "Everyone can watch it now. Reels disappear after 24 hours." : "Everyone can see it now.", [
         { text: "OK", onPress: () => router.replace("/reel/mine") },
       ]);
     } catch (caught) {
@@ -268,9 +268,9 @@ export default function NewReelScreen() {
             {error}
           </Text>
         ) : null}
-        <Button label={busy === "uploading" ? "Uploading…" : "Share for review"} loading={busy !== "idle"} disabled={!ready} onPress={() => void submit()} />
+        <Button label={busy === "uploading" ? "Uploading…" : "Share"} loading={busy !== "idle"} disabled={!ready} onPress={() => void submit()} />
         <Text variant="small" style={{ textAlign: "center" }}>
-          Reels are checked by our team before they appear. Please only share your own gardening, home planting and landscaping.
+          Your post goes live straight away. Please only share your own gardening, home planting and landscaping; posts that people report are hidden automatically.
         </Text>
       </ScrollView>
       <ProductPicker selected={handles} onChange={setHandles} visible={showProducts} onClose={() => setShowProducts(false)} />

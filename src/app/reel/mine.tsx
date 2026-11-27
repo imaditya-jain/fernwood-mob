@@ -18,7 +18,7 @@ import { colors, radius } from "@/theme/tokens";
 
 const STATUS: Record<ReelStatus, { label: string; note: string; tint: string }> = {
   uploading: { label: "Uploading", note: "Still being sent.", tint: colors.sageLight },
-  pending: { label: "In review", note: "We'll publish it once we've had a look.", tint: colors.sand },
+  pending: { label: "On hold", note: "People reported it, so it is hidden while we check.", tint: colors.sand },
   approved: { label: "Live", note: "Everyone can see it.", tint: colors.sageLight },
   rejected: { label: "Not published", note: "It didn't fit our guidelines.", tint: colors.sand },
   removed: { label: "Removed", note: "This reel was taken down.", tint: colors.sand },
