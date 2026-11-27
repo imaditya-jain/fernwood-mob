@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useQueryClient } from "@tanstack/react-query";
 import { Image } from "expo-image";
+import { File, UploadType } from "expo-file-system";
 import { manipulateAsync, SaveFormat } from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -28,13 +29,15 @@ type Created = { id: string; upload: { uploadUrl: string; headers: Record<string
 
 const megabytes = (bytes: number) => `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 
-const sizeOf = async (uri: string) => (await (await fetch(uri)).blob()).size;
+/** Size of a local file, read natively (fetch(uri).blob() can come back empty on Android). */
+const sizeOf = (uri: string) => new File(uri).size;
 
 /** Shrinks a picture until it fits the limit, trying smaller sizes and lower quality in turn. */
 async function fitImage(uri: string, aspectRatio: number): Promise<Picked> {
   for (const [width, compress] of [[1440, 0.82], [1280, 0.7], [1080, 0.6], [900, 0.5]] as const) {
     const result = await manipulateAsync(uri, [{ resize: { width } }], { compress, format: SaveFormat.JPEG });
-    const sizeBytes = await sizeOf(result.uri);
+    const sizeBytes = sizeOf(result.uri);
+    if (sizeBytes <= 0) throw new Error("We couldn't read that picture. Please choose it again.");
     if (sizeBytes <= REEL_LIMITS.imageBytes) return { kind: "image", uri: result.uri, contentType: "image/jpeg", sizeBytes, aspectRatio };
   }
   throw new Error(`That picture is still bigger than ${megabytes(REEL_LIMITS.imageBytes)} after shrinking. Please choose another.`);
@@ -51,7 +54,8 @@ async function describe(asset: ImagePicker.ImagePickerAsset): Promise<Picked> {
     const durationMs = Math.round(asset.duration ?? 0);
     if (durationMs <= 0) throw new Error("We couldn't read the length of that video.");
     if (durationMs > REEL_LIMITS.videoMaxMs) throw new Error("Videos can be up to 30 seconds. Please choose a shorter one.");
-    const sizeBytes = asset.fileSize ?? (await sizeOf(asset.uri));
+    const sizeBytes = asset.fileSize && asset.fileSize > 0 ? asset.fileSize : sizeOf(asset.uri);
+    if (sizeBytes <= 0) throw new Error("We couldn't read that video. Please choose it again.");
     if (sizeBytes > REEL_LIMITS.videoBytes) {
       throw new Error(`That video is ${megabytes(sizeBytes)}. Videos can be up to ${megabytes(REEL_LIMITS.videoBytes)}: try a shorter or lower-quality clip.`);
     }
@@ -123,9 +127,14 @@ export default function NewReelScreen() {
           productHandles: handles,
         },
       });
-      const blob = await (await fetch(picked.uri)).blob();
-      const sent = await fetch(created.upload.uploadUrl, { method: "PUT", headers: created.upload.headers, body: blob });
-      if (!sent.ok) throw new Error("The upload didn't go through. Please try again.");
+      // A native streamed upload straight from the file: no blob is built in JavaScript, and it works for big videos.
+      const sent = await new File(picked.uri).upload(created.upload.uploadUrl, {
+        httpMethod: "PUT",
+        uploadType: UploadType.BINARY_CONTENT,
+        headers: created.upload.headers,
+        mimeType: picked.contentType,
+      });
+      if (sent.status < 200 || sent.status >= 300) throw new Error("The upload didn't go through. Please try again.");
       await apiRequest(`/api/reels/${created.id}/complete`, { method: "POST" });
       void client.invalidateQueries({ queryKey: ["reels-mine"] });
       Alert.alert("Sent for review", "We'll publish your reel as soon as we've had a look. You can follow its status in My reels.", [
