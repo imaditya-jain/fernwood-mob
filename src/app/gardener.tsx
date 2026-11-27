@@ -129,10 +129,10 @@ function Question({ q, a }: { q: string; a: string }) {
 
 export default function GardenerScreen() {
   const insets = useSafeAreaInsets();
-  const { isTablet } = useLayout();
+  const { twoPane, width } = useLayout();
   const router = useRouter();
   const { width: screenWidth } = useWindowDimensions();
-  const cardWidth = Math.round(screenWidth * 0.78);
+  const cardWidth = Math.round((twoPane ? screenWidth * 0.58 : screenWidth) * 0.78);
   const scrollX = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((event) => {
     scrollX.value = event.contentOffset.x;
@@ -168,10 +168,8 @@ export default function GardenerScreen() {
     if (ok) router.navigate("/cart");
   };
 
-  return (
-    <View style={{ flex: 1, backgroundColor: colors.cream }}>
-      <KeyboardAwareScrollView style={isTablet ? { width: "100%", maxWidth: 820, alignSelf: "center" } : undefined} bottomOffset={96} contentContainerStyle={{ paddingBottom: insets.bottom + 120 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-        <View style={[styles.hero, { paddingTop: insets.top + 12 }]}>
+  const heroPane = (
+        <View style={[styles.hero, { paddingTop: insets.top + 12 }, twoPane && { flex: 1, borderRadius: 0, justifyContent: "center" }]}>
           <Image source={{ uri: `${SITE}/images/promo-repotting.jpg` }} style={StyleSheet.absoluteFill} contentFit="cover" transition={300} />
           <LinearGradient colors={["rgba(26,44,22,0.78)", "rgba(26,44,22,0.62)", "rgba(26,44,22,0.95)"]} style={StyleSheet.absoluteFill} />
           <BackButton onDark />
@@ -189,7 +187,8 @@ export default function GardenerScreen() {
             ))}
           </View>
         </View>
-
+  );
+  const stepsRow = (
         <View style={styles.steps}>
           {STEPS.map((step, index) => (
             <View key={step.title} style={{ flex: 1, alignItems: "center", gap: 6 }}>
@@ -201,7 +200,14 @@ export default function GardenerScreen() {
             </View>
           ))}
         </View>
+  );
 
+  return (
+    <View style={{ flex: 1, flexDirection: twoPane ? "row" : "column", backgroundColor: colors.cream }}>
+      {twoPane ? <View style={{ width: Math.round(width * 0.42) }}>{heroPane}</View> : null}
+      <KeyboardAwareScrollView style={{ flex: 1 }} bottomOffset={96} contentContainerStyle={{ paddingBottom: insets.bottom + 120, paddingTop: twoPane ? insets.top + 12 : 0 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+        {twoPane ? null : heroPane}
+        {stepsRow}
         {query.isPending ? (
           <Loading />
         ) : query.isError ? (

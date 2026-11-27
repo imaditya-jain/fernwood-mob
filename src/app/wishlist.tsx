@@ -22,7 +22,7 @@ export default function WishlistScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { columns } = useLayout();
-  const cols = columns(180);
+  const cols = columns(180, 14, 20, false);
   const { status } = useAuth();
   const { handles } = useWishlist();
   const query = useQuery({

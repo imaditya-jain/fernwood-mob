@@ -23,7 +23,8 @@ export type Layout = {
   /** True when there is room to show two panes side by side (product, cart, sign-in). */
   twoPane: boolean;
   /** Number of equal columns for a card grid, given the narrowest comfortable card width. */
-  columns: (minCard?: number, gap?: number, sidePadding?: number) => number;
+  /** `hasRail` is false on pushed screens, which cover the whole window (the rail only belongs to the tab screens). */
+  columns: (minCard?: number, gap?: number, sidePadding?: number, hasRail?: boolean) => number;
 };
 
 export function useLayout(): Layout {
@@ -41,7 +42,7 @@ export function useLayout(): Layout {
     railWidth,
     contentWidth,
     twoPane: isTablet && contentWidth >= 640,
-    columns: (minCard = 170, gap = 14, sidePadding = 20) =>
-      Math.max(2, Math.floor((contentWidth - sidePadding * 2 + gap) / (minCard + gap))),
+    columns: (minCard = 170, gap = 14, sidePadding = 20, hasRail = true) =>
+      Math.max(2, Math.floor(((hasRail ? contentWidth : width) - sidePadding * 2 + gap) / (minCard + gap))),
   };
 }

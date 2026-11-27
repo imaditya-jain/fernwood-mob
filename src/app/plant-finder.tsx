@@ -36,7 +36,7 @@ const ORDER: Step[] = ["intro", "light", "size", "budget", "swipe", "result"];
 
 export default function PlantFinderScreen() {
   const insets = useSafeAreaInsets();
-  const { isTablet } = useLayout();
+  const { isTablet, twoPane } = useLayout();
   const router = useRouter();
   const { data, isPending, isError, refetch } = useProducts();
   const [step, setStep] = useState<Step>("intro");
@@ -85,7 +85,7 @@ export default function PlantFinderScreen() {
         <View style={[styles.progressBar, { width: `${progress}%` }]} />
       </View>
 
-      <ScrollView style={isTablet ? { width: "100%", maxWidth: 780, alignSelf: "center" } : undefined} contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 32, flexGrow: 1 }} showsVerticalScrollIndicator={false}>
+      <ScrollView style={isTablet ? { width: "100%", maxWidth: twoPane ? 1100 : 780, alignSelf: "center" } : undefined} contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 32, flexGrow: 1 }} showsVerticalScrollIndicator={false}>
         {isPending ? (
           <Loading />
         ) : isError ? (
@@ -98,7 +98,7 @@ export default function PlantFinderScreen() {
         ) : (
           <Animated.View key={step} entering={FadeInDown.duration(380)} style={{ gap: 20 }}>
             {step === "intro" ? (
-              <View style={{ gap: 14, paddingTop: 12 }}>
+              <View style={[{ gap: 14, paddingTop: 12 }, twoPane && { alignSelf: "center", maxWidth: 560, paddingTop: 56 }]}>
                 <Text variant="display">Find the plant that fits your life</Text>
                 <Text variant="body" style={{ color: colors.muted }}>
                   Tell us about your space, then swipe through a few plants. Like the ones you love and pass on the rest, and we&apos;ll show the plants that suit you best.
@@ -225,13 +225,15 @@ export default function PlantFinderScreen() {
                   <Text variant="small" style={{ marginTop: 6 }}>{personality(answers).description}</Text>
                 </View>
                 <Heading title="Your best matches" />
+                {/* Tablets lay the matches side by side; phones stack them. */}
+                <View style={twoPane ? { flexDirection: "row", gap: 16, alignItems: "stretch" } : { gap: 20 }}>
                 {matches.map(({ plant, reasons }) => (
                   <Pressable
                     key={plant.id}
                     accessibilityRole="link"
                     accessibilityLabel={`View ${plant.name}`}
                     onPress={() => router.push({ pathname: "/product/[handle]", params: { handle: plant.slug } })}
-                    style={styles.match}
+                    style={[styles.match, twoPane && { flex: 1 }]}
                   >
                     <View>
                       <Image source={{ uri: plant.image }} style={styles.matchImage} contentFit="cover" />
@@ -250,6 +252,7 @@ export default function PlantFinderScreen() {
                     </View>
                   </Pressable>
                 ))}
+                </View>
                 <Button label="Start again" variant="outline" onPress={restart} />
               </Animated.View>
             ) : null}

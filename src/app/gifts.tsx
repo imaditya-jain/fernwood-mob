@@ -18,7 +18,7 @@ export default function GiftsScreen() {
   const insets = useSafeAreaInsets();
   const { columns } = useLayout();
   // Two cards across on phones, more as the screen widens.
-  const perRow = columns(180, 14, 16);
+  const perRow = columns(180, 14, 16, false);
   const cardWidth = `${(100 - 2 * (perRow - 1)) / perRow}%` as const;
   const [occasion, setOccasion] = useState<string | null>(null);
   const bouquets = useQuery({ queryKey: ["collection", "bouquets"], queryFn: () => fetchCollectionProducts("bouquets") });

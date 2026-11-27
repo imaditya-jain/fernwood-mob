@@ -27,7 +27,7 @@ export default function ProductScreen() {
   const insets = useSafeAreaInsets();
   const { data: product, isPending, isError, refetch } = useProduct(handle);
   const { add, error } = useCart();
-  const { twoPane, contentWidth } = useLayout();
+  const { twoPane, width: windowWidth } = useLayout();
   const [failed, setFailed] = useState(false);
   const gift = isGift(product ?? { category: "" });
   const bouquet = isBouquet(product ?? { category: "" });
@@ -76,7 +76,7 @@ export default function ProductScreen() {
     <View style={{ flex: 1, flexDirection: twoPane ? "row" : "column", backgroundColor: colors.cream }}>
       <Stack.Screen options={{ headerShown: false }} />
       {twoPane ? (
-        <View style={{ width: Math.round(contentWidth * 0.46), backgroundColor: colors.sand }}>
+        <View style={{ width: Math.round(windowWidth * 0.46), backgroundColor: colors.sand }}>
           <View style={{ flex: 1 }}>{picture}</View>
         </View>
       ) : null}

@@ -197,7 +197,7 @@ function Result({ record, onAgain }: { record: DiagnosisRecord; onAgain: () => v
 
 export default function DoctorScreen() {
   const insets = useSafeAreaInsets();
-  const { isTablet } = useLayout();
+  const { isTablet, twoPane } = useLayout();
   const router = useRouter();
   const client = useQueryClient();
   const { status } = useAuth();
@@ -287,7 +287,7 @@ export default function DoctorScreen() {
         <Text variant="eyebrow" style={{ color: colors.sage }}>Plant Doctor</Text>
         <View style={{ width: 26 }} />
       </View>
-      <KeyboardAwareScrollView style={isTablet ? { width: "100%", maxWidth: 780, alignSelf: "center" } : undefined} bottomOffset={96} contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 40, gap: 18 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+      <KeyboardAwareScrollView style={isTablet ? { width: "100%", maxWidth: twoPane ? 1100 : 780, alignSelf: "center" } : undefined} bottomOffset={96} contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 40, gap: 18 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         {status === "loading" || (status === "authenticated" && history.isLoading) ? (
           <Loading />
         ) : status !== "authenticated" ? (
@@ -300,6 +300,80 @@ export default function DoctorScreen() {
         ) : result ? (
           <Result record={result} onAgain={reset} />
         ) : (
+          twoPane ? (
+            <View style={{ flexDirection: "row", gap: 32, alignItems: "flex-start" }}>
+              <View style={{ flex: 1.2, gap: 16 }}>
+            <Text variant="display" style={{ fontSize: 30, lineHeight: 34 }}>Show us your plant</Text>
+            <Text variant="small">Take a clear, close photo of the leaf or stem that worries you, in daylight. A photo of the whole plant helps too.</Text>
+            {photo ? (
+              <View style={styles.preview}>
+                <Image source={{ uri: photo }} style={StyleSheet.absoluteFill} contentFit="cover" />
+                {analyse.isPending ? <Scan /> : null}
+              </View>
+            ) : (
+              <View style={styles.drop}>
+                <View style={styles.dropIcon}><Ionicons name="camera" size={30} color={colors.cream} /></View>
+                <Text variant="small" style={{ textAlign: "center" }}>Daylight · In focus · Close to the problem</Text>
+              </View>
+            )}
+            {analyse.isPending ? (
+              <Text accessibilityLiveRegion="polite" variant="body" style={{ textAlign: "center", color: colors.forest }}>{MESSAGES[step]}</Text>
+            ) : (
+              <>
+                <View style={{ flexDirection: "row", gap: 12 }}>
+                  <View style={{ flex: 1 }}><Button label="Take a photo" onPress={() => void pick("camera")} /></View>
+                  <View style={{ flex: 1 }}><Button label="Choose a photo" variant="outline" onPress={() => void pick("library")} /></View>
+                </View>
+                {photo ? (
+                  <>
+                    <View style={{ gap: 6 }}>
+                      <Text variant="small" style={{ color: colors.text, fontFamily: fonts.bodyMedium }}>Anything we should know? (optional)</Text>
+                      <TextInput
+                        value={notes}
+                        onChangeText={setNotes}
+                        maxLength={MAX_NOTES_LENGTH}
+                        multiline
+                        placeholder="How often you water, how much light it gets, when you first noticed it, pets at home…"
+                        placeholderTextColor={colors.muted}
+                        accessibilityLabel="Notes about your plant"
+                        style={styles.notes}
+                      />
+                      <Text variant="small" style={{ textAlign: "right" }}>{notes.length}/{MAX_NOTES_LENGTH}</Text>
+                    </View>
+                    <Button label="Check my plant" onPress={() => { setError(null); analyse.mutate(); }} />
+                  </>
+                ) : null}
+              </>
+            )}
+            {error ? <Text variant="small" accessibilityRole="alert" style={{ color: colors.danger }}>{error}</Text> : null}
+
+              </View>
+              <View style={{ flex: 1, gap: 12 }}>
+                <Text variant="eyebrow">How it works</Text>
+                <View style={[styles.card, { gap: 10 }]}>
+                  <Text variant="body">1. Photograph the leaf or stem that worries you, in daylight.</Text>
+                  <Text variant="body">2. Add a note if you know when it started.</Text>
+                  <Text variant="body">3. Get a care plan and products from our shop that can help.</Text>
+                </View>
+            {history.data && history.data.items.length > 0 && !analyse.isPending ? (
+              <View style={{ gap: 10, marginTop: 10 }}>
+                <Text variant="title" style={{ fontSize: 20 }}>Your recent checks</Text>
+                {history.data.items.map((item) => (
+                  <View key={item.id} style={[styles.card, { flexDirection: "row", alignItems: "center", gap: 10 }]}>
+                    <Pressable accessibilityRole="button" onPress={() => void open(item.id)} style={{ flex: 1 }}>
+                      <Text variant="body" numberOfLines={1} style={{ fontFamily: fonts.bodySemibold }}>{item.plantName}</Text>
+                      <Text variant="small" numberOfLines={1}>{new Date(item.createdAt).toLocaleDateString("en-US", { dateStyle: "medium" })} · {HEALTH[item.health].label}</Text>
+                    </Pressable>
+                    <Pressable accessibilityRole="button" accessibilityLabel={`Delete the check of ${item.plantName}`} onPress={() => void remove(item.id)} hitSlop={10}>
+                      <Ionicons name="trash-outline" size={20} color={colors.muted} />
+                    </Pressable>
+                  </View>
+                ))}
+              </View>
+            ) : null}
+              </View>
+            </View>
+          ) : (
           <>
             <Text variant="display" style={{ fontSize: 30, lineHeight: 34 }}>Show us your plant</Text>
             <Text variant="small">Take a clear, close photo of the leaf or stem that worries you, in daylight. A photo of the whole plant helps too.</Text>
@@ -362,6 +436,7 @@ export default function DoctorScreen() {
               </View>
             ) : null}
           </>
+          )
         )}
       </KeyboardAwareScrollView>
     </View>

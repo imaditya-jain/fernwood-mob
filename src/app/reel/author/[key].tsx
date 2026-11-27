@@ -37,7 +37,7 @@ export default function AuthorScreen() {
   const layout = useLayout();
   // Phones: 3 across like Instagram; tablets: more, in a centered column.
   const COLUMNS = layout.sizeClass === "compact" ? 3 : layout.sizeClass === "medium" ? 4 : 5;
-  const width = Math.min(layout.contentWidth, 960);
+  const width = Math.min(layout.width, 960);
   const { status } = useAuth();
   const signedIn = status === "authenticated";
   const [override, setOverride] = useState<FollowStatus | null>(null);
