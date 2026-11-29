@@ -207,6 +207,8 @@ export default function PlantFinderScreen() {
                 {deck.length > 0 ? (
                   <SwipeDeck
                     plants={deck}
+                    pool={plants}
+                    answers={answers}
                     onDone={(l, p) => {
                       setLiked(l);
                       setPassed(p);
