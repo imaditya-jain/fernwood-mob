@@ -33,9 +33,9 @@ function Chip({ label, active, onPress }: { label: string; active: boolean; onPr
         void Haptics.selectionAsync();
         onPress();
       }}
-      style={[{ height: 40, paddingHorizontal: 18, borderRadius: radius.pill, justifyContent: "center" }, container]}
+      style={[{ height: 36, paddingHorizontal: 16, borderRadius: radius.pill, justifyContent: "center" }, container]}
     >
-      <AnimatedText variant="small" style={[{ fontFamily: fonts.bodySemibold, fontSize: 14 }, text]}>
+      <AnimatedText variant="small" style={[{ fontFamily: fonts.bodySemibold, fontSize: 13 }, text]}>
         {label}
       </AnimatedText>
     </AnimatedPressable>
@@ -48,7 +48,7 @@ export function CategoryChips({ names, selected, onSelect }: { names: string[]; 
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
-      style={{ flexGrow: 0, flexShrink: 0, height: 48 }}
+      style={{ flexGrow: 0, flexShrink: 0, height: 42 }}
       contentContainerStyle={{ paddingHorizontal: SCREEN_PADDING, gap: 10, alignItems: "center" }}
     >
       {[null, ...names].map((name) => (
