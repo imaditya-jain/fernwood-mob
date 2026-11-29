@@ -28,9 +28,9 @@ import { useTabBarSpace } from "@/theme/useTabBarSpace";
 const HERO = "https://fernwood-ruby.vercel.app/images/hero-plants.jpg";
 
 const ACTIONS = [
-  { href: "/plant-finder", icon: "sparkles-outline", label: "Plant finder" },
-  { href: "/doctor", icon: "medkit-outline", label: "Plant doctor" },
-  { href: "/gifts", icon: "gift-outline", label: "Gifts" },
+  { href: "/plant-finder", icon: "sparkles", label: "Plant finder", hint: "Find your match", bg: colors.sageLight, fg: colors.forest, chip: colors.card, accent: colors.clay },
+  { href: "/doctor", icon: "medkit", label: "Plant doctor", hint: "Snap and diagnose", bg: colors.sand, fg: colors.forest, chip: colors.card, accent: colors.clay },
+  { href: "/gifts", icon: "gift", label: "Gifts", hint: "Plants and bouquets", bg: colors.forest, fg: colors.cream, chip: "rgba(250,243,229,0.16)", accent: colors.cream },
 ] as const;
 
 function SectionHeader({ eyebrow, title, action }: { eyebrow?: string; title: string; action?: { label: string; onPress: () => void } }) {
@@ -116,26 +116,30 @@ export default function HomeScreen() {
         </Animated.View>
       </View>
 
-      <Animated.View entering={FadeInDown.delay(120).duration(500)}>
-        <FlatList
-          horizontal
-          data={ACTIONS}
-          keyExtractor={(item) => item.href}
-          showsHorizontalScrollIndicator={false}
-          style={{ marginTop: SECTION_GAP }}
-          contentContainerStyle={{ paddingHorizontal: SCREEN_PADDING, gap: isTablet ? 28 : 12, flexGrow: 1, justifyContent: isTablet ? "center" : "flex-start" }}
-          renderItem={({ item }) => (
-            <Pressable accessibilityRole="button" accessibilityLabel={item.label} onPress={() => router.push(item.href)} style={({ pressed }) => [styles.action, pressed && { transform: [{ scale: 0.95 }] }]}>
-              <View style={styles.actionIcon}>
-                <Ionicons name={item.icon} size={22} color={colors.forest} />
+      <View style={[styles.tiles, { marginTop: SECTION_GAP }, isTablet && { maxWidth: 720, alignSelf: "center", width: "100%" }]}>
+        {ACTIONS.map((item, index) => (
+          <Animated.View key={item.href} entering={FadeInDown.delay(120 + index * 90).duration(500).springify().damping(18)} style={{ flex: 1 }}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`${item.label}. ${item.hint}`}
+              onPress={() => router.push(item.href)}
+              style={({ pressed }) => [styles.tile, { backgroundColor: item.bg }, pressed && { transform: [{ scale: 0.96 }] }]}
+            >
+              <View style={[styles.tileIcon, { backgroundColor: item.chip }]}>
+                <Ionicons name={item.icon} size={20} color={item.accent} />
               </View>
-              <Text variant="small" numberOfLines={1} style={{ color: colors.text, fontFamily: fonts.bodyMedium, fontSize: 12.5 }}>
-                {item.label}
-              </Text>
+              <View style={{ gap: 2 }}>
+                <Text variant="body" numberOfLines={1} style={{ color: item.fg, fontFamily: fonts.bodySemibold, fontSize: 14.5 }}>
+                  {item.label}
+                </Text>
+                <Text variant="small" numberOfLines={2} style={{ color: item.fg, opacity: 0.72, fontSize: 12, lineHeight: 16 }}>
+                  {item.hint}
+                </Text>
+              </View>
             </Pressable>
-          )}
-        />
-      </Animated.View>
+          </Animated.View>
+        ))}
+      </View>
 
       <View style={{ marginTop: SECTION_GAP + 8, paddingHorizontal: SCREEN_PADDING }}>
         <GardenerCard context="home" />
@@ -207,7 +211,9 @@ const styles = StyleSheet.create({
   search: { flexDirection: "row", alignItems: "center", gap: 10, borderRadius: 24, paddingLeft: 18, paddingRight: 8, height: 56 },
   searchGo: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.forest, alignItems: "center", justifyContent: "center" },
   sectionHeader: { flexDirection: "row", alignItems: "flex-end", paddingHorizontal: SCREEN_PADDING, marginBottom: 14 },
-  action: { alignItems: "center", gap: 8, width: 88 },
+  tiles: { flexDirection: "row", gap: 10, paddingHorizontal: SCREEN_PADDING },
+  tile: { minHeight: 124, borderRadius: radius.lg, padding: 12, justifyContent: "space-between", ...shadow.soft },
+  tileIcon: { width: 40, height: 40, borderRadius: 14, alignItems: "center", justifyContent: "center" },
   actionIcon: { width: 62, height: 62, borderRadius: 22, backgroundColor: colors.card, alignItems: "center", justifyContent: "center", borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, ...shadow.soft },
   ring: { width: 72, height: 72, borderRadius: 36, padding: 3, alignItems: "center", justifyContent: "center" },
   ringInner: { width: "100%", height: "100%", borderRadius: 33, overflow: "hidden", borderWidth: 2, borderColor: colors.cream, backgroundColor: colors.sand },
