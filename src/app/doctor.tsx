@@ -32,6 +32,7 @@ import {
   MAX_NOTES_LENGTH,
   PLANT_DOCTOR_DISCLAIMER,
 } from "@/lib/plant-doctor";
+import { GardenerCard } from "@/components/ServiceCards";
 import { useLayout } from "@/theme/responsive";
 import { pullRefreshControl, usePullRefresh } from "@/lib/usePullRefresh";
 import { colors, fonts, radius, shadow } from "@/theme/tokens";
@@ -188,6 +189,8 @@ function Result({ record, onAgain }: { record: DiagnosisRecord; onAgain: () => v
           </ScrollView>
         </View>
       ) : null}
+
+      <GardenerCard context="doctor" />
 
       <View style={[styles.card, { backgroundColor: colors.sageLight, flexDirection: "row", gap: 10 }]}>
         <Ionicons name="shield-checkmark-outline" size={20} color={colors.forest} />

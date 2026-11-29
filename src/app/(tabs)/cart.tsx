@@ -8,9 +8,11 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button } from "@/components/Button";
 import { Glass } from "@/components/Glass";
+import { GardenerCard } from "@/components/ServiceCards";
 import { Text } from "@/components/Text";
 import { useCart } from "@/features/cart/CartProvider";
 import { MAX_LINE_QUANTITY } from "@/lib/cart";
+import { GARDENER_HANDLE } from "@/lib/gardener";
 import { useUpsell } from "@/lib/shopify/hooks";
 import { useLayout } from "@/theme/responsive";
 import { useTabBarSpace } from "@/theme/useTabBarSpace";
@@ -148,6 +150,9 @@ export default function CartScreen() {
               ))}
             </View>
           </View>
+        ) : null}
+        {cart.lines.some((line) => line.slug !== GARDENER_HANDLE) && !cart.lines.some((line) => line.slug === GARDENER_HANDLE) ? (
+          <GardenerCard context="cart" />
         ) : null}
       </ScrollView>
       <Glass tint="dark" intensity={50} style={[styles.footer, twoPane ? { width: 380, alignSelf: "flex-start", marginTop: 20, marginRight: 24 } : { marginBottom: tabSpace - 12 }]}>

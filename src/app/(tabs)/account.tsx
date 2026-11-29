@@ -103,6 +103,8 @@ export default function AccountScreen() {
       : []),
     { icon: "receipt-outline", label: "Your orders", onPress: () => router.push("/orders") },
     { icon: "water-outline", label: "My plants and reminders", onPress: () => router.push("/care") },
+    { icon: "leaf-outline", label: "Gardener visits", onPress: () => router.push("/gardener") },
+    { icon: "storefront-outline", label: "Wholesale for business", onPress: () => router.push("/wholesale") },
     { icon: "heart-outline", label: "Wishlist", onPress: () => router.push("/wishlist") },
     { icon: "bookmark-outline", label: `Your ${COMMUNITY.saved}`, onPress: () => router.push({ pathname: "/reels", params: { tab: "vault" } }) },
     { icon: "notifications-outline", label: "Order updates", onPress: () => router.push("/notifications") },
