@@ -71,5 +71,48 @@
       --focus: #bf623d;
       --link: #314329;
     }
+
+    /* The app is light-only; if a phone is in dark mode HeroUI must still get brand colours it can read. */
+    @variant dark {
+      --background: #faf3e5;
+      --foreground: #25321e;
+
+      --surface: #fdfaf4;
+      --surface-foreground: #25321e;
+      --surface-secondary: #efe3cb;
+      --surface-secondary-foreground: #25321e;
+      --surface-tertiary: #e1e0c6;
+      --surface-tertiary-foreground: #25321e;
+
+      --overlay: #fdfaf4;
+      --overlay-foreground: #25321e;
+
+      --muted: #59614c;
+
+      --default: #e1e0c6;
+      --default-foreground: #314329;
+
+      --accent: #314329;
+      --accent-foreground: #faf3e5;
+
+      --field-background: #fdfaf4;
+      --field-foreground: #25321e;
+      --field-placeholder: #59614c;
+
+      --success: #526540;
+      --success-foreground: #faf3e5;
+      --warning: #bf623d;
+      --warning-foreground: #faf3e5;
+      --danger: #b3261e;
+      --danger-foreground: #faf3e5;
+
+      --segment: #fdfaf4;
+      --segment-foreground: #314329;
+
+      --border: #ddd4bb;
+      --separator: #ddd4bb;
+      --focus: #bf623d;
+      --link: #314329;
+    }
   }
 }

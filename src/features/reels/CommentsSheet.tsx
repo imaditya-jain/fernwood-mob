@@ -30,7 +30,7 @@ export function CommentsSheet({
   const insets = useSafeAreaInsets();
   const client = useQueryClient();
   const router = useRouter();
-  const { status } = useAuth();
+  const { status, user } = useAuth();
   const signedIn = status === "authenticated";
   const [text, setText] = useState("");
   const key = ["reel-comments", reelId, signedIn];
@@ -127,7 +127,13 @@ export function CommentsSheet({
               )}
             />
           )}
-          {signedIn ? (
+          {signedIn && user && !user.emailVerified ? (
+            <View style={{ paddingHorizontal: 20, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border }}>
+              <Text variant="small" accessibilityRole="alert" style={{ color: colors.text }}>
+                Confirm your email address to comment. We sent you a link when you signed up; you can send it again from your Account.
+              </Text>
+            </View>
+          ) : signedIn ? (
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 16, paddingTop: 8, borderTopWidth: 1, borderTopColor: colors.border }}>
             <TextInput
               value={text}
