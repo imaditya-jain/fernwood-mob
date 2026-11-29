@@ -16,8 +16,8 @@ import { colors } from "@/theme/tokens";
 
 /** Photos stay this long. Videos play to their end. */
 const PHOTO_MS = 5000;
-/** A press shorter than this is a tap (next / previous); longer is a hold (pause). */
-const TAP_MS = 220;
+/** Holding a side for this long pauses the Drop instead of moving on. */
+const HOLD_MS = 250;
 
 const startIndex = (group: StoryGroup, watched: ReadonlySet<string>) => {
   const unseen = group.items.findIndex((item) => !item.viewed && !watched.has(item.id));
@@ -49,7 +49,7 @@ function StoryVideo({ url, paused, onProgress, onEnd }: { url: string; paused: b
 
 /**
  * Full-screen Drops: one author's stories one after another, then the next author. Tap the right side for the next,
- * the left for the previous, hold to pause, swipe down or tap the cross to close. Tagged plants stay on screen so
+ * the left for the previous, hold to pause, tap the cross to close. Tagged plants stay on screen so
  * every Drop can sell.
  */
 export function StoryViewer({ groups, start, watched, onClose, onViewed }: { groups: StoryGroup[]; start: number; watched: ReadonlySet<string>; onClose: () => void; onViewed: (reelId: string) => void }) {
@@ -60,7 +60,6 @@ export function StoryViewer({ groups, start, watched, onClose, onViewed }: { gro
   const [progress, setProgress] = useState(0);
   const [held, setHeld] = useState(false);
   const [shopping, setShopping] = useState(false);
-  const pressedAt = useRef(0);
   const group = groups[g] as StoryGroup;
   const item = group.items[i];
   const paused = held || shopping;
@@ -107,14 +106,9 @@ export function StoryViewer({ groups, start, watched, onClose, onViewed }: { gro
   }, [progress, item]);
 
   if (!item) return null;
-  const release = (action: () => void) => {
-    setHeld(false);
-    if (Date.now() - pressedAt.current < TAP_MS) action();
-  };
-  const press = () => {
-    pressedAt.current = Date.now();
-    setHeld(true);
-  };
+  // A tap goes to the next / previous Drop (`onPress`); a hold pauses it and, once released, does nothing else
+  // (`onLongPress` takes the press over, so letting go never also counts as a tap).
+  const hold = { onPressIn: () => setHeld(true), onPressOut: () => setHeld(false), onLongPress: () => undefined, delayLongPress: HOLD_MS };
 
   return (
     <Modal visible animationType="fade" presentationStyle="fullScreen" statusBarTranslucent onRequestClose={onClose}>
@@ -127,8 +121,8 @@ export function StoryViewer({ groups, start, watched, onClose, onViewed }: { gro
         <LinearGradient pointerEvents="none" colors={["rgba(0,0,0,0.55)", "transparent"]} style={{ position: "absolute", top: 0, left: 0, right: 0, height: 140 }} />
         <LinearGradient pointerEvents="none" colors={["transparent", "rgba(0,0,0,0.8)"]} style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: 320 }} />
 
-        <Pressable accessibilityRole="button" accessibilityLabel={`Previous ${COMMUNITY.story.one}`} onPressIn={press} onPressOut={() => release(previous)} style={{ position: "absolute", top: insets.top + 90, bottom: 240, left: 0, width: "33%" }} />
-        <Pressable accessibilityRole="button" accessibilityLabel={`Next ${COMMUNITY.story.one}`} onPressIn={press} onPressOut={() => release(next)} style={{ position: "absolute", top: insets.top + 90, bottom: 240, right: 0, width: "67%" }} />
+        <Pressable accessibilityRole="button" accessibilityLabel={`Previous ${COMMUNITY.story.one}`} {...hold} onPress={previous} style={{ position: "absolute", top: insets.top + 90, bottom: 240, left: 0, width: "33%" }} />
+        <Pressable accessibilityRole="button" accessibilityLabel={`Next ${COMMUNITY.story.one}`} {...hold} onPress={next} style={{ position: "absolute", top: insets.top + 90, bottom: 240, right: 0, width: "67%" }} />
 
         <View pointerEvents="box-none" style={{ position: "absolute", top: insets.top + 8, left: 12, right: 12 }}>
           <View style={{ flexDirection: "row", gap: 4 }} accessibilityRole="progressbar" accessibilityLabel={`${COMMUNITY.story.one} ${i + 1} of ${group.items.length}`}>

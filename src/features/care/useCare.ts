@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { useAuth } from "@/features/auth/AuthProvider";
-import { apiRequest, apiUpload } from "@/lib/api";
+import { ApiError, apiRequest, apiUpload } from "@/lib/api";
 import type { CarePlant, CarePreview } from "@/lib/plant-care";
 
 const KEY = ["care-plants"] as const;
@@ -12,6 +12,8 @@ export function useCarePlants() {
   return useQuery({
     queryKey: KEY,
     enabled: status === "authenticated",
+    // A server that does not have plant care yet answers 404: that is "not available", not something to retry.
+    retry: (count, error) => !(error instanceof ApiError && error.status === 404) && count < 1,
     queryFn: async () => (await apiRequest<{ items: CarePlant[] }>("/api/care/plants")).items,
   });
 }

@@ -13,6 +13,7 @@ import Animated, {
 } from "react-native-reanimated";
 
 import { Button } from "@/components/Button";
+import { SwipeGuide } from "@/components/SwipeGuide";
 import { Text } from "@/components/Text";
 import { formatPrice } from "@/lib/format";
 import type { FinderPlant } from "@/lib/plant-finder";
@@ -31,6 +32,8 @@ export function SwipeDeck<T extends FinderPlant>({ plants, onDone }: Props<T>) {
   const [index, setIndex] = useState(0);
   const [liked, setLiked] = useState<string[]>([]);
   const [passed, setPassed] = useState<string[]>([]);
+  /** The animated "how to swipe" demonstration, shown on the first card until the first touch. */
+  const [guided, setGuided] = useState(true);
   const x = useSharedValue(0);
   const y = useSharedValue(0);
 
@@ -40,6 +43,7 @@ export function SwipeDeck<T extends FinderPlant>({ plants, onDone }: Props<T>) {
   const decide = useCallback(
     (like: boolean) => {
       if (!current) return;
+      setGuided(false);
       void Haptics.impactAsync(like ? Haptics.ImpactFeedbackStyle.Medium : Haptics.ImpactFeedbackStyle.Light);
       const nextLiked = like ? [...liked, current.id] : liked;
       const nextPassed = like ? passed : [...passed, current.id];
@@ -60,6 +64,7 @@ export function SwipeDeck<T extends FinderPlant>({ plants, onDone }: Props<T>) {
   };
 
   const pan = Gesture.Pan()
+    .onBegin(() => runOnJS(setGuided)(false))
     .onUpdate((event) => {
       x.value = event.translationX;
       y.value = event.translationY * 0.25;
@@ -129,6 +134,7 @@ export function SwipeDeck<T extends FinderPlant>({ plants, onDone }: Props<T>) {
             <Animated.View style={[styles.stamp, styles.passStamp, passStamp]}>
               <Text variant="title" style={{ color: colors.cream }}>PASS</Text>
             </Animated.View>
+            {guided && index === 0 ? <SwipeGuide /> : null}
           </Animated.View>
         </GestureDetector>
       </View>

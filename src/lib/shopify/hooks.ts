@@ -52,7 +52,8 @@ export const useUpsell = (cartHandles: string[]) =>
       );
       return rankUpsell({
         inCart: cartHandles,
-        recommended: [...complementary.flat(), ...related.flat()],
+        complementary: complementary.flat(),
+        related: related.flat(),
         catalogue,
       });
     },

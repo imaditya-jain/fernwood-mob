@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
-import { useIsFocused, useRouter } from "expo-router";
-import { Fragment, useCallback, useState } from "react";
+import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
+import { Fragment, useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, FlatList, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -61,7 +61,8 @@ function Frames() {
   const feed = useReelsFeed(null, "post");
   const pull = usePullRefresh(() => feed.refetch());
   const tabSpace = useTabBarSpace();
-  const items = feed.data?.pages.flatMap((page) => page.reels) ?? [];
+  // Frames are photos. A server that does not know the `format` filter yet answers with everything, so videos are skipped here too.
+  const items = (feed.data?.pages.flatMap((page) => page.reels) ?? []).filter((reel) => reel.kind === "image" && reel.format !== "story");
   if (notReady(feed.error)) return <Message icon="images-outline" title={`${COMMUNITY.section} is almost here`} text="We're getting the garden community ready. Check back soon." />;
   if (feed.isError) return <Message icon="cloud-offline-outline" title={`We couldn't load ${COMMUNITY.post.many}`} text="Check your connection and try again." action={{ label: "Try again", onPress: () => void feed.refetch() }} />;
   if (feed.isPending) return <ActivityIndicator color={colors.forest} style={{ marginTop: 40 }} />;
@@ -95,7 +96,7 @@ function Flicks({ active }: { active: boolean }) {
   const [muted, setMuted] = useState(false);
   const feed = useReelsFeed(null, "reel");
   const pull = usePullRefresh(() => feed.refetch());
-  const reels = feed.data?.pages.flatMap((page) => page.reels) ?? [];
+  const reels = (feed.data?.pages.flatMap((page) => page.reels) ?? []).filter((reel) => reel.kind === "video" && reel.format !== "story");
   const onViewable = useCallback(({ viewableItems }: { viewableItems: Viewable[] }) => {
     const first = viewableItems.find((item) => item.isViewable);
     if (first && typeof first.item === "object" && first.item && "id" in first.item) setActiveId(String(first.item.id));
@@ -142,6 +143,7 @@ function Vault() {
   const items: Reel[] = saved.data?.pages.flatMap((page) => page.reels) ?? [];
   if (status !== "authenticated") return <Message icon="bookmark-outline" title={`Your ${COMMUNITY.saved}`} text="Save the posts you love and the plants in them wait here until you are ready to buy." action={{ label: "Sign in", onPress: () => router.push("/auth/login") }} />;
   if (saved.isPending) return <ActivityIndicator color={colors.forest} style={{ marginTop: 40 }} />;
+  if (notReady(saved.error)) return <Message icon="bookmark-outline" title={`${COMMUNITY.saved} is almost here`} text="We're getting it ready. Check back soon." />;
   if (saved.isError) return <Message icon="cloud-offline-outline" title={`We couldn't load your ${COMMUNITY.saved}`} text="Check your connection and try again." action={{ label: "Try again", onPress: () => void saved.refetch() }} />;
   if (items.length === 0) return <Message icon="bookmark-outline" title="Nothing saved yet" text="Tap the bookmark on any post to keep it here." />;
   return (
@@ -181,7 +183,12 @@ export default function PulseScreen() {
   const insets = useSafeAreaInsets();
   const { status } = useAuth();
   const stories = useStories();
-  const [tab, setTab] = useState<Tab>("frames");
+  const { tab: requested } = useLocalSearchParams<{ tab?: string }>();
+  const [tab, setTab] = useState<Tab>(TABS.some((t) => t.id === requested) ? (requested as Tab) : "frames");
+  // Arriving from "Your Vault" in the account list while Pulse is already mounted.
+  useEffect(() => {
+    if (TABS.some((t) => t.id === requested)) setTab(requested as Tab);
+  }, [requested]);
   const [open, setOpen] = useState<number | null>(null);
   const [watched, setWatched] = useState<ReadonlySet<string>>(new Set());
   const markViewed = useCallback((id: string) => setWatched((current) => (current.has(id) ? current : new Set(current).add(id))), []);
