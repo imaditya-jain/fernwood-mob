@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { Chip } from "heroui-native";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
@@ -124,15 +125,16 @@ function Products({ products }: { products: CarePlant["products"] }) {
 function Task({ label, due, every, busy, onDone, doneLabel, now }: { label: string; due: string | null; every: number | null; busy: boolean; onDone: () => void; doneLabel: string; now: Date }) {
   const date = due ? new Date(due) : null;
   const state = dueState(date, now);
-  const tone = state === "overdue" ? { bg: "rgba(191,98,61,0.15)", fg: colors.clayDeep } : state === "today" ? { bg: colors.forest, fg: colors.cream } : { bg: colors.sageLight, fg: colors.forest };
+  // Overdue is the loud one (danger), today is the brand colour, anything later is quiet.
+  const chipColor = state === "overdue" ? "danger" : state === "today" ? "accent" : "default";
   return (
     <View style={styles.task}>
       <View style={{ flex: 1, gap: 4 }}>
         <Text variant="eyebrow" style={{ color: colors.muted }}>{label}</Text>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-          <View style={[styles.pill, { backgroundColor: tone.bg }]}>
-            <Text variant="small" style={{ color: tone.fg, fontFamily: fonts.bodySemibold }}>{dueText(date, now)}</Text>
-          </View>
+          <Chip size="sm" variant={state === "later" || state === "soon" || state === "none" ? "soft" : "primary"} color={chipColor}>
+            <Chip.Label className="font-body-semibold">{dueText(date, now)}</Chip.Label>
+          </Chip>
           {every ? <Text variant="small">every {every} days</Text> : null}
         </View>
       </View>

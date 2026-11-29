@@ -1,0 +1,75 @@
+@import "tailwindcss";
+@import "uniwind";
+@import "heroui-native/styles";
+
+/* Fernwood's brand colours as classes (text-cream, bg-forest, ...). They mirror src/theme/tokens.ts. */
+@theme static {
+  --color-cream: #faf3e5;
+  --color-card: #fdfaf4;
+  --color-sand: #efe3cb;
+  --color-forest: #314329;
+  --color-forest-deep: #1a2c16;
+  --color-moss: #526540;
+  --color-clay: #bf623d;
+  --color-clay-deep: #9a4729;
+  --color-sage: #9bab8a;
+  --color-sage-light: #e1e0c6;
+}
+
+/* Fernwood's fonts (loaded in the root layout), as classes: font-body, font-body-medium, font-body-semibold, font-display. */
+@theme static {
+  --font-body: "WorkSans_400Regular";
+  --font-body-medium: "WorkSans_500Medium";
+  --font-body-semibold: "WorkSans_600SemiBold";
+  --font-display: "Fraunces_500Medium";
+}
+
+/*
+ * HeroUI's default theme, mapped onto Fernwood's brand tokens (src/theme/tokens.ts), so every HeroUI component
+ * is cream, forest and clay like the rest of the app. The app is light-only.
+ */
+@layer theme {
+  :root {
+    @variant light {
+      --background: #faf3e5;
+      --foreground: #25321e;
+
+      --surface: #fdfaf4;
+      --surface-foreground: #25321e;
+      --surface-secondary: #efe3cb;
+      --surface-secondary-foreground: #25321e;
+      --surface-tertiary: #e1e0c6;
+      --surface-tertiary-foreground: #25321e;
+
+      --overlay: #fdfaf4;
+      --overlay-foreground: #25321e;
+
+      --muted: #59614c;
+
+      --default: #e1e0c6;
+      --default-foreground: #314329;
+
+      --accent: #314329;
+      --accent-foreground: #faf3e5;
+
+      --field-background: #fdfaf4;
+      --field-foreground: #25321e;
+      --field-placeholder: #59614c;
+
+      --success: #526540;
+      --success-foreground: #faf3e5;
+      --warning: #bf623d;
+      --warning-foreground: #faf3e5;
+      --danger: #b3261e;
+      --danger-foreground: #faf3e5;
+
+      --segment: #fdfaf4;
+      --segment-foreground: #314329;
+
+      --border: #ddd4bb;
+      --separator: #ddd4bb;
+      --focus: #bf623d;
+      --link: #314329;
+    }
+  }
+}

@@ -3,7 +3,8 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import * as WebBrowser from "expo-web-browser";
-import { Alert, Pressable, ScrollView, StyleSheet, Switch, View } from "react-native";
+import { Chip, Switch } from "heroui-native";
+import { Alert, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -134,11 +135,9 @@ export default function AccountScreen() {
               {user.email}
             </Text>
           </View>
-          <View style={[styles.chip, !user.emailVerified && { backgroundColor: "rgba(191,98,61,0.3)" }]}>
-            <Text variant="small" style={{ color: colors.cream, fontSize: 11 }}>
-              {user.emailVerified ? "Verified" : "Not verified"}
-            </Text>
-          </View>
+          <Chip size="sm" variant="primary" color={user.emailVerified ? "success" : "warning"}>
+            <Chip.Label className="font-body-semibold">{user.emailVerified ? "Verified" : "Not verified"}</Chip.Label>
+          </Chip>
         </LinearGradient>
         </Pressable>
 
@@ -167,9 +166,8 @@ export default function AccountScreen() {
             </View>
             <Switch
               accessibilityLabel="Private account"
-              value={privacy.data.isPrivate}
-              onValueChange={(value) => void setPrivate(value)}
-              trackColor={{ true: colors.forest, false: colors.border }}
+              isSelected={privacy.data.isPrivate}
+              onSelectedChange={(value) => void setPrivate(value)}
             />
           </View>
         ) : null}

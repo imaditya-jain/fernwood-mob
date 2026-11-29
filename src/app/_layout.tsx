@@ -16,8 +16,11 @@ import { useEffect, useState } from "react";
 import { View } from "react-native";
 import * as ScreenOrientation from "expo-screen-orientation";
 import { useWindowDimensions } from "react-native";
+import { HeroUINativeProvider } from "heroui-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
+
+import "@/global.css";
 
 import { AuthProvider } from "@/features/auth/AuthProvider";
 import { JungleIntro } from "@/features/intro/JungleIntro";
@@ -76,6 +79,7 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.cream }}>
+      <HeroUINativeProvider config={{ devInfo: { stylingPrinciples: false }, toast: false }}>
       <KeyboardProvider>
       <QueryClientProvider client={queryClient}>
       <AuthProvider>
@@ -138,6 +142,7 @@ export default function RootLayout() {
       {introDone ? null : <JungleIntro onReady={() => setIntroReady(true)} onDone={() => setIntroDone(true)} />}
       </QueryClientProvider>
       </KeyboardProvider>
+      </HeroUINativeProvider>
     </GestureHandlerRootView>
   );
 }

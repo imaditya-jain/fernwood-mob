@@ -1,8 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
+import { Avatar } from "heroui-native";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { Pressable, StyleSheet, View } from "react-native";
 
+import { PopIcon } from "@/components/PopIcon";
 import { Text } from "@/components/Text";
 import { ShopRow } from "@/features/reels/ShopSheet";
 import { useLikeReel } from "@/features/reels/useLikeReel";
@@ -20,11 +22,9 @@ export function FrameCard({ reel }: { reel: Reel }) {
   return (
     <View style={styles.card}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 10, padding: 14 }}>
-        <View style={styles.avatar}>
-          <Text variant="title" style={{ fontSize: 18 }}>
-            {reel.author.charAt(0)}
-          </Text>
-        </View>
+        <Avatar alt={reel.author} size="md" color="default">
+          <Avatar.Fallback className="font-display">{reel.author.charAt(0)}</Avatar.Fallback>
+        </Avatar>
         <View style={{ flex: 1 }}>
           <Pressable accessibilityRole="link" accessibilityLabel={`View ${reel.author}'s profile`} onPress={() => router.push({ pathname: "/reel/author/[key]", params: { key: reel.authorKey } })}>
             <Text variant="body" numberOfLines={1} style={{ fontFamily: fonts.bodySemibold, color: colors.forest }}>
@@ -39,7 +39,7 @@ export function FrameCard({ reel }: { reel: Reel }) {
       </Pressable>
       <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 6, paddingTop: 4 }}>
         <Pressable accessibilityRole="button" accessibilityLabel={like.liked ? "Unlike" : "Like"} accessibilityState={{ selected: like.liked }} onPress={like.toggle} style={styles.action}>
-          <Ionicons name={like.liked ? "heart" : "heart-outline"} size={24} color={like.liked ? colors.clay : colors.forest} />
+          <PopIcon name={like.liked ? "heart" : "heart-outline"} size={24} color={like.liked ? colors.clay : colors.forest} active={like.liked} />
           <Text variant="small" style={{ color: colors.forest }}>
             {like.likes}
           </Text>
@@ -52,7 +52,7 @@ export function FrameCard({ reel }: { reel: Reel }) {
         </Pressable>
         <View style={{ flex: 1 }} />
         <Pressable accessibilityRole="button" accessibilityLabel={save.saved ? `Remove from your ${COMMUNITY.saved}` : `Save to your ${COMMUNITY.saved}`} accessibilityState={{ selected: save.saved }} onPress={save.toggle} style={styles.action}>
-          <Ionicons name={save.saved ? "bookmark" : "bookmark-outline"} size={24} color={colors.forest} />
+          <PopIcon name={save.saved ? "bookmark" : "bookmark-outline"} size={24} color={save.saved ? colors.clay : colors.forest} active={save.saved} />
         </Pressable>
       </View>
       {reel.caption ? (
@@ -76,6 +76,5 @@ export function FrameCard({ reel }: { reel: Reel }) {
 
 const styles = StyleSheet.create({
   card: { backgroundColor: colors.card, borderRadius: radius.xl, overflow: "hidden", ...shadow.card },
-  avatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.sageLight, alignItems: "center", justifyContent: "center" },
   action: { minHeight: 44, minWidth: 44, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, paddingHorizontal: 8 },
 });
