@@ -137,6 +137,10 @@ export default function HomeScreen() {
         />
       </Animated.View>
 
+      <View style={{ marginTop: SECTION_GAP + 8, paddingHorizontal: SCREEN_PADDING }}>
+        <GardenerCard context="home" />
+      </View>
+
       {collections.data && collections.data.length > 0 ? (
         <View style={{ marginTop: SECTION_GAP + 8 }}>
           <SectionHeader eyebrow="Browse" title="Shop by collection" action={{ label: "All plants", onPress: () => router.navigate("/shop") }} />
@@ -182,12 +186,8 @@ export default function HomeScreen() {
         </View>
       ) : null}
 
-      <View style={{ marginTop: SECTION_GAP + 8 }}>
-        <SectionHeader eyebrow="Beyond the plants" title="Let us look after them with you" />
-        <View style={{ paddingHorizontal: SCREEN_PADDING, gap: 14 }}>
-          <GardenerCard context="home" />
-          <WholesaleCard />
-        </View>
+      <View style={{ marginTop: SECTION_GAP + 8, paddingHorizontal: SCREEN_PADDING }}>
+        <WholesaleCard />
       </View>
 
       <View style={{ alignItems: "center", marginTop: 40, paddingHorizontal: SCREEN_PADDING, gap: 6 }}>
