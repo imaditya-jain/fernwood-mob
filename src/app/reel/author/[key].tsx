@@ -22,11 +22,12 @@ type Page = { profile: AuthorProfile; reels: Reel[]; nextCursor: string | null }
 
 const GAP = 3;
 
+/** One count under its label. Both stay on a single line: a long label shrinks a little instead of wrapping. */
 function Stat({ value, label }: { value: number; label: string }) {
   return (
-    <View style={{ alignItems: "center", flex: 1 }}>
-      <Text variant="title" style={{ fontSize: 20, lineHeight: 24 }}>{value}</Text>
-      <Text variant="small">{label}</Text>
+    <View style={{ alignItems: "center", flex: 1, minWidth: 0 }}>
+      <Text variant="title" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ fontSize: 19, lineHeight: 24 }}>{value}</Text>
+      <Text variant="small" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={{ fontSize: 12, lineHeight: 16 }}>{label}</Text>
     </View>
   );
 }
@@ -95,9 +96,9 @@ export default function AuthorScreen() {
           ListHeaderComponent={
             <View style={{ paddingTop: 8, gap: 16 }}>
               <View style={{ paddingHorizontal: 20, gap: 16 }}>
-                <View style={{ flexDirection: "row", alignItems: "center", gap: 18 }}>
-                  <View style={{ width: 84, height: 84, borderRadius: 42, backgroundColor: colors.forest, alignItems: "center", justifyContent: "center", borderWidth: 3, borderColor: colors.sageLight }}>
-                    <Text variant="title" style={{ color: colors.cream, fontSize: 28 }}>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
+                  <View style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: colors.forest, alignItems: "center", justifyContent: "center", borderWidth: 3, borderColor: colors.sageLight }}>
+                    <Text variant="title" style={{ color: colors.cream, fontSize: 24 }}>
                       {profile.name.split(" ").map((part) => part.charAt(0)).join("").slice(0, 2).toUpperCase()}
                     </Text>
                   </View>

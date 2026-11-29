@@ -1,8 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
+import { Skeleton, Tabs } from "heroui-native";
 import { Fragment, useCallback, useEffect, useState } from "react";
-import { FlatList, Pressable, View } from "react-native";
+import { FlatList, Pressable, useWindowDimensions, View } from "react-native";
+import Animated, { FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button } from "@/components/Button";
@@ -59,28 +61,58 @@ function Message({ icon, title, text, action }: { icon: React.ComponentProps<typ
 
 const notReady = (error: unknown) => error instanceof ApiError && (error.code === "reels_not_configured" || error.status === 404);
 
-function Frames() {
+/** Shapes of the first cards, shimmering while the feed loads (so the page does not jump when it arrives). */
+function FrameSkeletons() {
+  return (
+    <View accessibilityRole="progressbar" accessibilityLabel={`Loading ${COMMUNITY.post.many}`} style={{ gap: 16 }}>
+      {[0, 1].map((n) => (
+        <View key={n} style={{ gap: 12 }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+            <Skeleton className="size-10 rounded-full" />
+            <View style={{ gap: 6 }}>
+              <Skeleton className="h-3 w-28 rounded" />
+              <Skeleton className="h-3 w-20 rounded" />
+            </View>
+          </View>
+          <Skeleton className="h-72 w-full rounded-3xl" />
+          <Skeleton className="h-3 w-3/4 rounded" />
+        </View>
+      ))}
+    </View>
+  );
+}
+
+function Frames({ header }: { header: React.ReactElement | null }) {
   const feed = useReelsFeed(null, "post");
   const pull = usePullRefresh(() => feed.refetch());
   const tabSpace = useTabBarSpace();
   // Frames are photos. A server that does not know the `format` filter yet answers with everything, so videos are skipped here too.
   const items = (feed.data?.pages.flatMap((page) => page.reels) ?? []).filter((reel) => reel.kind === "image" && reel.format !== "story");
-  if (notReady(feed.error)) return <Message icon="images-outline" title={`${COMMUNITY.section} is almost here`} text="We're getting the garden community ready. Check back soon." />;
-  if (feed.isError) return <Message icon="cloud-offline-outline" title={`We couldn't load ${COMMUNITY.post.many}`} text="Check your connection and try again." action={{ label: "Try again", onPress: () => void feed.refetch() }} />;
-  if (feed.isPending) return <Loading />;
-  if (items.length === 0) return <Message icon="leaf-outline" title={`No ${COMMUNITY.post.many} yet`} text="Be the first to share your garden, balcony or landscaping project." />;
+  const empty = notReady(feed.error) ? (
+    <Message icon="images-outline" title={`${COMMUNITY.section} is almost here`} text="We're getting the garden community ready. Check back soon." />
+  ) : feed.isError ? (
+    <Message icon="cloud-offline-outline" title={`We couldn't load ${COMMUNITY.post.many}`} text="Check your connection and try again." action={{ label: "Try again", onPress: () => void feed.refetch() }} />
+  ) : feed.isPending ? (
+    <FrameSkeletons />
+  ) : (
+    <Message icon="leaf-outline" title={`No ${COMMUNITY.post.many} yet`} text="Be the first to share your garden, balcony or landscaping project." />
+  );
   return (
     <FlatList
       refreshControl={pullRefreshControl(pull)}
       data={items}
       keyExtractor={(item) => item.id}
-      contentContainerStyle={{ padding: SCREEN_PADDING, gap: 16, paddingBottom: tabSpace + 24 }}
+      ListHeaderComponent={header ?? undefined}
+      ListEmptyComponent={<View style={{ minHeight: 320 }}>{empty}</View>}
+      contentContainerStyle={{ paddingHorizontal: SCREEN_PADDING, gap: 16, paddingBottom: tabSpace + 24 }}
       showsVerticalScrollIndicator={false}
       onEndReached={() => feed.hasNextPage && !feed.isFetchingNextPage && void feed.fetchNextPage()}
       onEndReachedThreshold={1.2}
       renderItem={({ item, index }) => (
         <Fragment>
-          <FrameCard reel={item} />
+          <Animated.View entering={FadeInDown.delay(Math.min(index, 4) * 70).duration(420)}>
+            <FrameCard reel={item} />
+          </Animated.View>
           {(index + 1) % PROMO_EVERY === 0 ? <View style={{ marginTop: 16 }}><PromoCard kind={Math.floor(index / PROMO_EVERY) % 2 === 0 ? "gardener" : "wholesale"} /></View> : null}
         </Fragment>
       )}
@@ -88,12 +120,17 @@ function Frames() {
   );
 }
 
+/** Full-screen vertical videos. The pager owns the whole screen; the only chrome is the floating switcher drawn over it. */
 function Flicks({ active }: { active: boolean }) {
   const insets = useSafeAreaInsets();
   const tabSpace = useTabBarSpace();
   const { isTablet, contentWidth } = useLayout();
   const focused = useIsFocused() && active;
-  const [height, setHeight] = useState(0);
+  const [measured, setMeasured] = useState(0);
+  // The pager fills the whole screen. Until the container reports its size, the window height stands in for it,
+  // so the first video never waits on a measurement.
+  const windowHeight = useWindowDimensions().height;
+  const height = measured > 0 ? measured : Math.round(windowHeight);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [muted, setMuted] = useState(false);
   const feed = useReelsFeed(null, "reel");
@@ -105,12 +142,14 @@ function Flicks({ active }: { active: boolean }) {
   }, []);
   const current = activeId ?? reels[0]?.id ?? null;
 
-  if (notReady(feed.error)) return <Message icon="play-circle-outline" title={`${COMMUNITY.section} is almost here`} text="We're getting the garden community ready. Check back soon." />;
-  if (feed.isError) return <Message icon="cloud-offline-outline" title={`We couldn't load ${COMMUNITY.reel.many}`} text="Check your connection and try again." action={{ label: "Try again", onPress: () => void feed.refetch() }} />;
-  if (feed.isPending) return <Loading />;
-  if (reels.length === 0) return <Message icon="videocam-outline" title={`No ${COMMUNITY.reel.many} right now`} text={`${COMMUNITY.reel.many} last 24 hours, so check back soon.`} />;
+  const insetTop = insets.top + AVATAR_BAND + 52;
+  const light = (node: React.ReactElement) => <View style={{ flex: 1, backgroundColor: colors.cream, paddingTop: insetTop }}>{node}</View>;
+  if (notReady(feed.error)) return light(<Message icon="play-circle-outline" title={`${COMMUNITY.section} is almost here`} text="We're getting the garden community ready. Check back soon." />);
+  if (feed.isError) return light(<Message icon="cloud-offline-outline" title={`We couldn't load ${COMMUNITY.reel.many}`} text="Check your connection and try again." action={{ label: "Try again", onPress: () => void feed.refetch() }} />);
+  if (feed.isPending) return light(<Loading />);
+  if (reels.length === 0) return light(<Message icon="videocam-outline" title={`No ${COMMUNITY.reel.many} right now`} text={`${COMMUNITY.reel.many} last 24 hours, so check back soon.`} />);
   return (
-    <View style={{ flex: 1, backgroundColor: colors.forestDeep }} onLayout={(event) => setHeight(Math.round(event.nativeEvent.layout.height))}>
+    <View style={{ flex: 1, backgroundColor: colors.forestDeep }} onLayout={(event) => setMeasured(Math.round(event.nativeEvent.layout.height))}>
       {height > 0 ? (
         <FlatList
           refreshControl={pullRefreshControl(pull)}
@@ -180,7 +219,31 @@ function Vault() {
   );
 }
 
-/** Pulse: Drops on top, then Frames, Flicks and the member's Vault. Commerce is always one tap away. */
+/**
+ * The three sections as one compact pill, built on HeroUI's Tabs (a spring-animated sliding indicator).
+ * `dark` is for the floating copy drawn over full-screen Flicks.
+ */
+function PulseTabs({ tab, onChange, dark = false }: { tab: Tab; onChange: (tab: Tab) => void; dark?: boolean }) {
+  return (
+    <Tabs value={tab} onValueChange={(value) => onChange(value as Tab)} variant="primary">
+      <Tabs.List className={dark ? "bg-black/45" : "bg-default"}>
+        <Tabs.Indicator className={dark ? "bg-cream" : "bg-accent"} />
+        {TABS.map((t) => (
+          <Tabs.Trigger key={t.id} value={t.id} accessibilityLabel={t.label}>
+            {({ isSelected }) => (
+              <Tabs.Label className={`font-body-semibold ${isSelected ? (dark ? "text-forest" : "text-accent-foreground") : dark ? "text-cream" : "text-accent"}`}>{t.label}</Tabs.Label>
+            )}
+          </Tabs.Trigger>
+        ))}
+      </Tabs.List>
+    </Tabs>
+  );
+}
+
+/**
+ * Pulse. Frames and the Vault share one compact header (title and switcher on a single row; the Drops tray scrolls away
+ * with the feed). Flicks are full-screen: nothing but the video, with the switcher floating over it.
+ */
 export default function PulseScreen() {
   const insets = useSafeAreaInsets();
   const { status } = useAuth();
@@ -199,41 +262,33 @@ export default function PulseScreen() {
 
   if (status === "loading") return <View style={{ flex: 1, backgroundColor: colors.cream, alignItems: "center", justifyContent: "center" }}><Loader size={140} /></View>;
 
+  const tray = storiesOff ? null : stories.isPending ? <View style={{ height: 78 }} /> : <View style={{ marginBottom: 12 }}><StoryTray compact groups={groups} watched={watched} onOpen={setOpen} /></View>;
+  const viewer = open !== null && groups.length > 0 ? <StoryViewer groups={groups} start={open} watched={watched} onClose={() => setOpen(null)} onViewed={markViewed} /> : null;
+
+  if (tab === "flicks") {
+    return (
+      <View style={{ flex: 1, backgroundColor: colors.forestDeep }}>
+        <Flicks active />
+        <View pointerEvents="box-none" style={{ position: "absolute", top: insets.top + AVATAR_BAND + 6, left: 0, right: 0, alignItems: "center" }}>
+          <PulseTabs dark tab={tab} onChange={setTab} />
+        </View>
+        {viewer}
+      </View>
+    );
+  }
+
   return (
-    <View style={{ flex: 1, backgroundColor: colors.cream, paddingTop: insets.top + AVATAR_BAND + 4 }}>
-      <View style={{ paddingHorizontal: SCREEN_PADDING, gap: 14, paddingBottom: 12 }}>
-        <View>
-          <Text variant="eyebrow">Community</Text>
-          <Text variant="display" style={{ marginTop: 2 }}>
-            {COMMUNITY.section}
-          </Text>
-        </View>
-        {storiesOff ? null : stories.isPending ? <View style={{ height: 96 }} /> : <StoryTray groups={groups} watched={watched} onOpen={setOpen} />}
-        <View accessibilityRole="tablist" style={{ flexDirection: "row", gap: 4, padding: 4, borderRadius: radius.pill, backgroundColor: "rgba(155,171,138,0.3)" }}>
-          {TABS.map((t) => {
-            const on = tab === t.id;
-            return (
-              <Pressable
-                key={t.id}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: on }}
-                onPress={() => setTab(t.id)}
-                style={{ flex: 1, minHeight: 44, borderRadius: radius.pill, alignItems: "center", justifyContent: "center", backgroundColor: on ? colors.forest : "transparent" }}
-              >
-                <Text variant="small" style={{ color: on ? colors.cream : colors.forest, fontFamily: fonts.bodySemibold }}>
-                  {t.label}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
+    <View style={{ flex: 1, backgroundColor: colors.cream, paddingTop: insets.top + AVATAR_BAND }}>
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: SCREEN_PADDING, paddingBottom: 10 }}>
+        <Text variant="display" style={{ fontSize: 30, lineHeight: 34 }}>
+          {COMMUNITY.section}
+        </Text>
+        <PulseTabs tab={tab} onChange={setTab} />
       </View>
       <View style={{ flex: 1 }}>
-        {tab === "frames" ? <Frames /> : null}
-        {tab === "flicks" ? <Flicks active /> : null}
-        {tab === "vault" ? <Vault /> : null}
+        {tab === "frames" ? <Frames header={tray ? <View style={{ marginHorizontal: -SCREEN_PADDING, paddingLeft: SCREEN_PADDING }}>{tray}</View> : null} /> : <Vault />}
       </View>
-      {open !== null && groups.length > 0 ? <StoryViewer groups={groups} start={open} watched={watched} onClose={() => setOpen(null)} onViewed={markViewed} /> : null}
+      {viewer}
     </View>
   );
 }

@@ -17,7 +17,6 @@ import { Glass } from "@/components/Glass";
 import { ProductCard } from "@/components/ProductCard";
 import { Text } from "@/components/Text";
 import { useAuth } from "@/features/auth/AuthProvider";
-import { useReelsFeed } from "@/features/reels/useReels";
 import { timeOfDayGreeting } from "@/features/intro/greeting";
 import { useBestSellers, useCollections } from "@/lib/shopify/hooks";
 import { AVATAR_BAND, CARD_GAP, SCREEN_PADDING, SECTION_GAP } from "@/theme/layout";
@@ -66,7 +65,6 @@ export default function HomeScreen() {
   const { user } = useAuth();
   const collections = useCollections();
   const bestSellers = useBestSellers();
-  const reels = useReelsFeed(null);
   const tabSpace = useTabBarSpace();
   const scrollY = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((event) => {
@@ -77,7 +75,6 @@ export default function HomeScreen() {
   const refresh = () => {
     void collections.refetch();
     void bestSellers.refetch();
-    void reels.refetch();
   };
 
   // The picture drifts slower than the page and stretches when pulled down: a quiet sense of depth.
@@ -92,7 +89,6 @@ export default function HomeScreen() {
     transform: [{ translateY: interpolate(scrollY.value, [0, HERO_HEIGHT], [0, -40], Extrapolation.CLAMP) }],
   }));
 
-  const stories = (reels.data?.pages.flatMap((page) => page.reels) ?? []).slice(0, 12);
   const first = user?.firstName;
 
   return (
@@ -141,37 +137,6 @@ export default function HomeScreen() {
           )}
         />
       </Animated.View>
-
-      {stories.length > 0 ? (
-        <Animated.View entering={FadeInDown.delay(160).duration(500)} style={{ marginTop: SECTION_GAP + 8 }}>
-          <SectionHeader eyebrow="Community" title="Fresh from gardens" action={{ label: "Watch", onPress: () => router.navigate("/reels") }} />
-          <FlatList
-            horizontal
-            data={stories}
-            keyExtractor={(item) => item.id}
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={{ paddingHorizontal: SCREEN_PADDING, gap: 14 }}
-            renderItem={({ item }) => (
-              <Pressable accessibilityRole="button" accessibilityLabel={`Open ${item.format} by ${item.author}`} onPress={() => router.push({ pathname: "/reel/[id]", params: { id: item.id } })} style={{ alignItems: "center", width: 76 }}>
-                <LinearGradient colors={[colors.clay, "#e0a84f", colors.moss]} start={{ x: 0, y: 1 }} end={{ x: 1, y: 0 }} style={styles.ring}>
-                  <View style={styles.ringInner}>
-                    {item.kind === "image" ? (
-                      <Image source={{ uri: item.mediaUrl }} style={{ width: "100%", height: "100%" }} contentFit="cover" recyclingKey={item.id} />
-                    ) : (
-                      <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.forest }}>
-                        <Ionicons name="play" size={24} color={colors.cream} />
-                      </View>
-                    )}
-                  </View>
-                </LinearGradient>
-                <Text variant="small" numberOfLines={1} style={{ marginTop: 6, color: colors.text }}>
-                  {item.author.split(" ")[0]}
-                </Text>
-              </Pressable>
-            )}
-          />
-        </Animated.View>
-      ) : null}
 
       {collections.data && collections.data.length > 0 ? (
         <View style={{ marginTop: SECTION_GAP + 8 }}>

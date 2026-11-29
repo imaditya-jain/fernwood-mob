@@ -8,6 +8,7 @@ import { useVideoPlayer, VideoView } from "expo-video";
 import { useEffect, useState } from "react";
 import { Alert, Pressable, StyleSheet, View } from "react-native";
 
+import { PopIcon } from "@/components/PopIcon";
 import { Text } from "@/components/Text";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { FollowButton } from "@/features/reels/FollowButton";
@@ -21,11 +22,11 @@ import { colors, radius } from "@/theme/tokens";
 
 const compact = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10_000 ? 0 : 1)}k` : String(n));
 
-function RailButton({ icon, label, count, onPress, color = colors.cream }: { icon: React.ComponentProps<typeof Ionicons>["name"]; label: string; count?: number; onPress: () => void; color?: string }) {
+function RailButton({ icon, label, count, onPress, color = colors.cream, active }: { icon: React.ComponentProps<typeof Ionicons>["name"]; label: string; count?: number; onPress: () => void; color?: string; active?: boolean }) {
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={6} style={{ alignItems: "center", gap: 2 }}>
       <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: "rgba(26,44,22,0.45)", alignItems: "center", justifyContent: "center" }}>
-        <Ionicons name={icon} size={26} color={color} />
+        {active === undefined ? <Ionicons name={icon} size={26} color={color} /> : <PopIcon name={icon} size={26} color={color} active={active} />}
       </View>
       {count !== undefined ? (
         <Text variant="small" style={{ color: colors.cream, fontWeight: "600" }}>
@@ -179,9 +180,9 @@ export function ReelItem({ reel, height, active, muted, onToggleMute, bottomInse
       </View>
 
       <View style={{ position: "absolute", right: 12, bottom: bottomInset + 20, gap: 16 }}>
-        <RailButton icon={liked ? "heart" : "heart-outline"} color={liked ? colors.clay : colors.cream} label={liked ? "Unlike" : "Like"} count={likes} onPress={toggleLike} />
+        <RailButton icon={liked ? "heart" : "heart-outline"} color={liked ? colors.clay : colors.cream} label={liked ? "Unlike" : "Like"} count={likes} onPress={toggleLike} active={liked} />
         <RailButton icon="chatbubble-outline" label="Comments" count={comments} onPress={() => setShowComments(true)} />
-        <RailButton icon={save.saved ? "bookmark" : "bookmark-outline"} color={save.saved ? colors.clay : colors.cream} label={save.saved ? "Remove from your Vault" : "Save to your Vault"} onPress={save.toggle} />
+        <RailButton icon={save.saved ? "bookmark" : "bookmark-outline"} color={save.saved ? colors.clay : colors.cream} label={save.saved ? "Remove from your Vault" : "Save to your Vault"} onPress={save.toggle} active={save.saved} />
         {reel.kind === "video" ? <RailButton icon={muted ? "volume-mute" : "volume-high"} label={muted ? "Turn sound on" : "Turn sound off"} onPress={onToggleMute} /> : null}
         {reel.mine ? <RailButton icon="create-outline" label="Edit" onPress={() => router.push({ pathname: "/reel/edit", params: { id: reel.id } })} /> : null}
         <RailButton icon={reel.mine ? "trash-outline" : "flag-outline"} label={reel.mine ? `Delete ${FORMAT_LABEL[reel.format]}` : `Report ${FORMAT_LABEL[reel.format]}`} onPress={reel.mine ? remove : report} />
