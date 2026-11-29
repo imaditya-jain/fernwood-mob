@@ -47,6 +47,10 @@ export function useAuth(): AuthState {
   return value;
 }
 
+/** Start-up must never wait on a slow or unreachable server: after this long the app carries on as a guest. */
+const BOOTSTRAP_MS = 8_000;
+const afterMs = <T,>(ms: number, value: T) => new Promise<T>((resolve) => setTimeout(() => resolve(value), ms));
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<AuthState["status"]>("loading");
   const [user, setUser] = useState<User | null>(null);
@@ -70,7 +74,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     (async () => {
       const token = await readRefreshToken().catch(() => null);
       if (!token) return cancelled ? undefined : setStatus("anonymous");
-      if (!(await refreshAccessToken())) {
+      if (!(await Promise.race([refreshAccessToken(), afterMs(BOOTSTRAP_MS, false)]))) {
         // Offline at start-up keeps the token for the next try; a rejected token was already cleared.
         return cancelled ? undefined : setStatus("anonymous");
       }

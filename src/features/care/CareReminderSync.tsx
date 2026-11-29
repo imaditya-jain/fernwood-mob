@@ -35,9 +35,14 @@ export function CareReminderSync() {
     const open = (response: Notifications.NotificationResponse | null) => {
       if (response?.notification.request.content.data?.["kind"] === "care") router.push("/care");
     };
-    const subscription = Notifications.addNotificationResponseReceivedListener(open);
-    void Notifications.getLastNotificationResponseAsync().then(open);
-    return () => subscription.remove();
+    let subscription: { remove: () => void } | undefined;
+    try {
+      subscription = Notifications.addNotificationResponseReceivedListener(open);
+    } catch {
+      subscription = undefined;
+    }
+    void Notifications.getLastNotificationResponseAsync().then(open).catch(() => undefined);
+    return () => subscription?.remove();
   }, [router]);
 
   return null;

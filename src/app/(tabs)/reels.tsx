@@ -2,10 +2,12 @@ import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import { Fragment, useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, FlatList, Pressable, View } from "react-native";
+import { FlatList, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button } from "@/components/Button";
+import { Loader } from "@/components/Loader";
+import { Loading } from "@/components/QueryState";
 import { Text } from "@/components/Text";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { FrameCard } from "@/features/reels/FrameCard";
@@ -65,7 +67,7 @@ function Frames() {
   const items = (feed.data?.pages.flatMap((page) => page.reels) ?? []).filter((reel) => reel.kind === "image" && reel.format !== "story");
   if (notReady(feed.error)) return <Message icon="images-outline" title={`${COMMUNITY.section} is almost here`} text="We're getting the garden community ready. Check back soon." />;
   if (feed.isError) return <Message icon="cloud-offline-outline" title={`We couldn't load ${COMMUNITY.post.many}`} text="Check your connection and try again." action={{ label: "Try again", onPress: () => void feed.refetch() }} />;
-  if (feed.isPending) return <ActivityIndicator color={colors.forest} style={{ marginTop: 40 }} />;
+  if (feed.isPending) return <Loading />;
   if (items.length === 0) return <Message icon="leaf-outline" title={`No ${COMMUNITY.post.many} yet`} text="Be the first to share your garden, balcony or landscaping project." />;
   return (
     <FlatList
@@ -105,7 +107,7 @@ function Flicks({ active }: { active: boolean }) {
 
   if (notReady(feed.error)) return <Message icon="play-circle-outline" title={`${COMMUNITY.section} is almost here`} text="We're getting the garden community ready. Check back soon." />;
   if (feed.isError) return <Message icon="cloud-offline-outline" title={`We couldn't load ${COMMUNITY.reel.many}`} text="Check your connection and try again." action={{ label: "Try again", onPress: () => void feed.refetch() }} />;
-  if (feed.isPending) return <ActivityIndicator color={colors.forest} style={{ marginTop: 40 }} />;
+  if (feed.isPending) return <Loading />;
   if (reels.length === 0) return <Message icon="videocam-outline" title={`No ${COMMUNITY.reel.many} right now`} text={`${COMMUNITY.reel.many} last 24 hours, so check back soon.`} />;
   return (
     <View style={{ flex: 1, backgroundColor: colors.forestDeep }} onLayout={(event) => setHeight(Math.round(event.nativeEvent.layout.height))}>
@@ -142,7 +144,7 @@ function Vault() {
   const tabSpace = useTabBarSpace();
   const items: Reel[] = saved.data?.pages.flatMap((page) => page.reels) ?? [];
   if (status !== "authenticated") return <Message icon="bookmark-outline" title={`Your ${COMMUNITY.saved}`} text="Save the posts you love and the plants in them wait here until you are ready to buy." action={{ label: "Sign in", onPress: () => router.push("/auth/login") }} />;
-  if (saved.isPending) return <ActivityIndicator color={colors.forest} style={{ marginTop: 40 }} />;
+  if (saved.isPending) return <Loading />;
   if (notReady(saved.error)) return <Message icon="bookmark-outline" title={`${COMMUNITY.saved} is almost here`} text="We're getting it ready. Check back soon." />;
   if (saved.isError) return <Message icon="cloud-offline-outline" title={`We couldn't load your ${COMMUNITY.saved}`} text="Check your connection and try again." action={{ label: "Try again", onPress: () => void saved.refetch() }} />;
   if (items.length === 0) return <Message icon="bookmark-outline" title="Nothing saved yet" text="Tap the bookmark on any post to keep it here." />;
@@ -195,7 +197,7 @@ export default function PulseScreen() {
   const groups = stories.data ?? [];
   const storiesOff = notReady(stories.error);
 
-  if (status === "loading") return <View style={{ flex: 1, backgroundColor: colors.cream, alignItems: "center", justifyContent: "center" }}><ActivityIndicator color={colors.forest} /></View>;
+  if (status === "loading") return <View style={{ flex: 1, backgroundColor: colors.cream, alignItems: "center", justifyContent: "center" }}><Loader size={140} /></View>;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.cream, paddingTop: insets.top + AVATAR_BAND + 4 }}>

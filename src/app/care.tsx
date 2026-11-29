@@ -362,7 +362,7 @@ export default function CareScreen() {
   const [now] = useState(() => new Date());
 
   useEffect(() => {
-    void reminderPermission(false).then(setAllowed);
+    void reminderPermission(false).then(setAllowed).catch(() => setAllowed(false));
   }, [plants.data?.length]);
 
   const items = plants.data ?? [];

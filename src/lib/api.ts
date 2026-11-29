@@ -35,6 +35,22 @@ export const saveRefreshToken = (token: string) => SecureStore.setItemAsync(REFR
 export const readRefreshToken = () => SecureStore.getItemAsync(REFRESH_KEY);
 export const clearRefreshToken = () => SecureStore.deleteItemAsync(REFRESH_KEY);
 
+/** A request that gets no answer for this long is reported as a network problem instead of waiting for the OS. */
+const REQUEST_TIMEOUT_MS = 15_000;
+/** Photo checks run an AI model on the server and may legitimately take a couple of minutes. */
+const UPLOAD_TIMEOUT_MS = 130_000;
+
+/** `fetch` with a deadline. An expired deadline rejects, like any dropped connection. */
+async function fetchWithTimeout(url: string, init: RequestInit, timeoutMs = REQUEST_TIMEOUT_MS): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /** Every request says it comes from the app; the server accepts that in place of a browser Origin. */
 const baseHeaders = { "Content-Type": "application/json", "X-Fernwood-Client": "app" } as const;
 
@@ -65,7 +81,7 @@ async function parse<T>(response: Response): Promise<T> {
 export async function publicRequest<T>(path: string, method: "GET" | "POST", json?: unknown): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(`${BASE}${path}`, {
+    response = await fetchWithTimeout(`${BASE}${path}`, {
       method,
       headers: baseHeaders,
       ...(json !== undefined ? { body: JSON.stringify(json) } : {}),
@@ -113,12 +129,16 @@ export async function apiRequest<T>(
   const attempt = async () => {
     // A multipart upload sets its own Content-Type (with the boundary), so only the app marker is sent then.
     const base = options.form ? { "X-Fernwood-Client": "app" } : baseHeaders;
-    return fetch(`${BASE}${path}`, {
-      method: options.method ?? "GET",
-      headers: { ...base, ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}) },
-      ...(options.json !== undefined ? { body: JSON.stringify(options.json) } : {}),
-      ...(options.form ? { body: options.form } : {}),
-    });
+    return fetchWithTimeout(
+      `${BASE}${path}`,
+      {
+        method: options.method ?? "GET",
+        headers: { ...base, ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}) },
+        ...(options.json !== undefined ? { body: JSON.stringify(options.json) } : {}),
+        ...(options.form ? { body: options.form } : {}),
+      },
+      options.form ? UPLOAD_TIMEOUT_MS : REQUEST_TIMEOUT_MS,
+    );
   };
   // Android sometimes drops the first request on a connection the server already closed. Reads and photo uploads
   // (which the server limits per person anyway) are tried once more before a network problem is reported.
