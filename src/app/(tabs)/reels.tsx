@@ -1,10 +1,9 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
-import { Skeleton, Tabs } from "heroui-native";
 import { Fragment, useCallback, useEffect, useState } from "react";
 import { FlatList, Pressable, useWindowDimensions, View } from "react-native";
-import Animated, { FadeInDown } from "react-native-reanimated";
+import Animated, { Easing, FadeInDown, useAnimatedStyle, useSharedValue, withRepeat, withSpring, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button } from "@/components/Button";
@@ -61,21 +60,31 @@ function Message({ icon, title, text, action }: { icon: React.ComponentProps<typ
 
 const notReady = (error: unknown) => error instanceof ApiError && (error.code === "reels_not_configured" || error.status === 404);
 
-/** Shapes of the first cards, shimmering while the feed loads (so the page does not jump when it arrives). */
+/** A quietly pulsing placeholder block (no colour parsing, no styling dependencies). */
+function Block({ style }: { style: object }) {
+  const pulse = useSharedValue(0.55);
+  useEffect(() => {
+    pulse.value = withRepeat(withTiming(1, { duration: 900, easing: Easing.inOut(Easing.quad) }), -1, true);
+  }, [pulse]);
+  const animated = useAnimatedStyle(() => ({ opacity: pulse.value }));
+  return <Animated.View style={[{ backgroundColor: colors.sageLight }, style, animated]} />;
+}
+
+/** Shapes of the first cards, pulsing while the feed loads (so the page does not jump when it arrives). */
 function FrameSkeletons() {
   return (
     <View accessibilityRole="progressbar" accessibilityLabel={`Loading ${COMMUNITY.post.many}`} style={{ gap: 16 }}>
       {[0, 1].map((n) => (
         <View key={n} style={{ gap: 12 }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-            <Skeleton className="size-10 rounded-full" />
+            <Block style={{ width: 40, height: 40, borderRadius: 20 }} />
             <View style={{ gap: 6 }}>
-              <Skeleton className="h-3 w-28 rounded" />
-              <Skeleton className="h-3 w-20 rounded" />
+              <Block style={{ width: 110, height: 12, borderRadius: 6 }} />
+              <Block style={{ width: 80, height: 12, borderRadius: 6 }} />
             </View>
           </View>
-          <Skeleton className="h-72 w-full rounded-3xl" />
-          <Skeleton className="h-3 w-3/4 rounded" />
+          <Block style={{ width: "100%", height: 280, borderRadius: 24 }} />
+          <Block style={{ width: "70%", height: 12, borderRadius: 6 }} />
         </View>
       ))}
     </View>
@@ -220,23 +229,53 @@ function Vault() {
 }
 
 /**
- * The three sections as one compact pill, built on HeroUI's Tabs (a spring-animated sliding indicator).
- * `dark` is for the floating copy drawn over full-screen Flicks.
+ * The three sections as one compact pill with a spring-animated sliding indicator. Plain views and Reanimated, so the
+ * switcher always lays out correctly. `dark` is for the floating copy drawn over full-screen Flicks.
  */
 function PulseTabs({ tab, onChange, dark = false }: { tab: Tab; onChange: (tab: Tab) => void; dark?: boolean }) {
+  const [slots, setSlots] = useState<Partial<Record<Tab, { x: number; width: number }>>>({});
+  const x = useSharedValue(0);
+  const width = useSharedValue(0);
+  const ready = useSharedValue(0);
+  const slot = slots[tab];
+  useEffect(() => {
+    if (!slot) return;
+    const config = { damping: 22, stiffness: 260, mass: 0.8 };
+    if (ready.value === 0) {
+      x.value = slot.x;
+      width.value = slot.width;
+      ready.value = 1;
+    } else {
+      x.value = withSpring(slot.x, config);
+      width.value = withSpring(slot.width, config);
+    }
+  }, [slot, x, width, ready]);
+  const indicator = useAnimatedStyle(() => ({ width: width.value, opacity: ready.value, transform: [{ translateX: x.value }] }));
   return (
-    <Tabs value={tab} onValueChange={(value) => onChange(value as Tab)} variant="primary">
-      <Tabs.List className={dark ? "bg-black/45" : "bg-default"}>
-        <Tabs.Indicator className={dark ? "bg-cream" : "bg-accent"} />
-        {TABS.map((t) => (
-          <Tabs.Trigger key={t.id} value={t.id} accessibilityLabel={t.label}>
-            {({ isSelected }) => (
-              <Tabs.Label className={`font-body-semibold ${isSelected ? (dark ? "text-forest" : "text-accent-foreground") : dark ? "text-cream" : "text-accent"}`}>{t.label}</Tabs.Label>
-            )}
-          </Tabs.Trigger>
-        ))}
-      </Tabs.List>
-    </Tabs>
+    <View accessibilityRole="tablist" style={{ flexDirection: "row", padding: 3, borderRadius: radius.pill, backgroundColor: dark ? "rgba(26,44,22,0.55)" : "rgba(155,171,138,0.3)" }}>
+      <Animated.View pointerEvents="none" style={[{ position: "absolute", top: 3, bottom: 3, left: 0, borderRadius: radius.pill, backgroundColor: dark ? colors.cream : colors.forest }, indicator]} />
+      {TABS.map((t) => {
+        const on = tab === t.id;
+        return (
+          <Pressable
+            key={t.id}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: on }}
+            hitSlop={{ top: 6, bottom: 6 }}
+            onLayout={(event) => {
+              const { x: left, width: w } = event.nativeEvent.layout;
+              setSlots((current) => (current[t.id]?.x === left && current[t.id]?.width === w ? current : { ...current, [t.id]: { x: left, width: w } }));
+            }}
+            onPress={() => onChange(t.id)}
+            style={{ minHeight: 34, paddingHorizontal: 14, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" }}
+          >
+            <Text variant="small" style={{ color: on ? (dark ? colors.forest : colors.cream) : dark ? colors.cream : colors.forest, fontFamily: fonts.bodySemibold }}>
+              {t.label}
+            </Text>
+          </Pressable>
+        );
+      })}
+    </View>
   );
 }
 
