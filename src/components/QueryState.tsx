@@ -1,13 +1,13 @@
-import { ActivityIndicator, View } from "react-native";
+import { View } from "react-native";
 
 import { Button } from "@/components/Button";
+import { Loader } from "@/components/Loader";
 import { Text } from "@/components/Text";
-import { colors } from "@/theme/tokens";
 
-export function Loading() {
+export function Loading({ label }: { label?: string }) {
   return (
-    <View style={{ padding: 48, alignItems: "center" }}>
-      <ActivityIndicator color={colors.forest} />
+    <View style={{ padding: 32, alignItems: "center" }}>
+      <Loader {...(label ? { label } : {})} />
     </View>
   );
 }

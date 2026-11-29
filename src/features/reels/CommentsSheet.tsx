@@ -2,10 +2,11 @@ import { Ionicons } from "@expo/vector-icons";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { ActivityIndicator, Alert, FlatList, Modal, Pressable, TextInput, View } from "react-native";
+import { Alert, FlatList, Modal, Pressable, TextInput, View } from "react-native";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { Loading } from "@/components/QueryState";
 import { Text } from "@/components/Text";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { readReels } from "@/features/reels/useReels";
@@ -89,7 +90,7 @@ export function CommentsSheet({
             </Pressable>
           </View>
           {list.isPending ? (
-            <ActivityIndicator color={colors.forest} style={{ marginTop: 40 }} />
+            <Loading />
           ) : list.isError ? (
             <Text variant="small" style={{ textAlign: "center", marginTop: 40 }}>
               Couldn&apos;t load comments.

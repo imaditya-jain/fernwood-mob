@@ -8,28 +8,45 @@ import { colors } from "@/theme/tokens";
 const CHANNEL = "care";
 const isCare = (request: Notifications.NotificationRequest) => request.identifier.startsWith("care-");
 
+/**
+ * Android needs a channel before it shows a notification. Some environments (Expo Go on certain devices, a
+ * half-initialised native module) refuse the call, so a refusal is swallowed: reminders then simply use the default channel.
+ */
 async function ensureChannel(): Promise<void> {
   if (Platform.OS !== "android") return;
-  await Notifications.setNotificationChannelAsync(CHANNEL, {
-    name: "Plant care reminders",
-    importance: Notifications.AndroidImportance.DEFAULT,
-    lightColor: colors.forest,
-  });
+  try {
+    await Notifications.setNotificationChannelAsync(CHANNEL, {
+      name: "Plant care reminders",
+      importance: Notifications.AndroidImportance.DEFAULT,
+      lightColor: colors.forest,
+    });
+  } catch {
+    // Not fatal: see above.
+  }
 }
 
 /** True when reminders may be shown. Asks once (with the system prompt) only when `ask` is set. */
 export async function reminderPermission(ask: boolean): Promise<boolean> {
-  await ensureChannel();
-  const existing = await Notifications.getPermissionsAsync();
-  if (existing.status === "granted") return true;
-  if (!ask || !existing.canAskAgain) return false;
-  return (await Notifications.requestPermissionsAsync()).status === "granted";
+  try {
+    await ensureChannel();
+    const existing = await Notifications.getPermissionsAsync();
+    if (existing.status === "granted") return true;
+    if (!ask || !existing.canAskAgain) return false;
+    return (await Notifications.requestPermissionsAsync()).status === "granted";
+  } catch {
+    // The notification module is unavailable here: treat it as "reminders are off" rather than crashing a screen.
+    return false;
+  }
 }
 
 /** Removes every care reminder from this phone (signing out, or no plants left). */
 export async function clearCareReminders(): Promise<void> {
-  const pending = await Notifications.getAllScheduledNotificationsAsync();
-  await Promise.all(pending.filter(isCare).map((request) => Notifications.cancelScheduledNotificationAsync(request.identifier)));
+  try {
+    const pending = await Notifications.getAllScheduledNotificationsAsync();
+    await Promise.all(pending.filter(isCare).map((request) => Notifications.cancelScheduledNotificationAsync(request.identifier)));
+  } catch {
+    // Nothing to clear when the module is unavailable.
+  }
 }
 
 /**

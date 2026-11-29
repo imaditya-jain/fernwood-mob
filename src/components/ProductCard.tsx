@@ -27,7 +27,10 @@ function ProductCardView({ product, width, index = 0 }: { product: Product; widt
   }, [product.id]);
   const pressStyle = useAnimatedStyle(() => ({ transform: [{ scale: press.value }] }));
   return (
-    <Animated.View entering={firstTime ? FadeInDown.delay(Math.min(index, 8) * 45).duration(380) : undefined} style={[width ? { width } : { flex: 1 }, pressStyle]}>
+    // The entrance animation and the press-scale transform live on separate views: Reanimated would overwrite
+    // a `transform` that shares a view with a layout/entering animation.
+    <Animated.View entering={firstTime ? FadeInDown.delay(Math.min(index, 8) * 45).duration(380) : undefined} style={width ? { width } : { flex: 1 }}>
+    <Animated.View style={[{ flex: 1 }, pressStyle]}>
       <Pressable
         accessibilityRole="link"
         accessibilityLabel={`View ${product.name}`}
@@ -90,6 +93,7 @@ function ProductCardView({ product, width, index = 0 }: { product: Product; widt
           </View>
         </View>
       </Pressable>
+    </Animated.View>
     </Animated.View>
   );
 }
