@@ -3,7 +3,8 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import * as WebBrowser from "expo-web-browser";
-import { Chip, Switch } from "heroui-native";
+import { StatusChip } from "@/components/ui/StatusChip";
+import { ToggleSwitch } from "@/components/ui/ToggleSwitch";
 import { Alert, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -135,9 +136,7 @@ export default function AccountScreen() {
               {user.email}
             </Text>
           </View>
-          <Chip size="sm" variant="primary" color={user.emailVerified ? "success" : "warning"}>
-            <Chip.Label className="font-body-semibold">{user.emailVerified ? "Verified" : "Not verified"}</Chip.Label>
-          </Chip>
+          <StatusChip label={user.emailVerified ? "Verified" : "Not verified"} tone={user.emailVerified ? "success" : "warning"} solid />
         </LinearGradient>
         </Pressable>
 
@@ -164,11 +163,7 @@ export default function AccountScreen() {
                 {privacy.data.isPrivate ? `Only people you accept can see your ${COMMUNITY.post.many}, ${COMMUNITY.reel.many} and ${COMMUNITY.story.many}.` : `Anyone can see your ${COMMUNITY.post.many}, ${COMMUNITY.reel.many} and ${COMMUNITY.story.many}.`}
               </Text>
             </View>
-            <Switch
-              accessibilityLabel="Private account"
-              isSelected={privacy.data.isPrivate}
-              onSelectedChange={(value) => void setPrivate(value)}
-            />
+            <ToggleSwitch label="Private account" value={privacy.data.isPrivate} onValueChange={(value) => void setPrivate(value)} />
           </View>
         ) : null}
 

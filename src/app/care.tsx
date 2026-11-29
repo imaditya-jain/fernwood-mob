@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Chip } from "heroui-native";
+import { StatusChip } from "@/components/ui/StatusChip";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
@@ -132,9 +132,7 @@ function Task({ label, due, every, busy, onDone, doneLabel, now }: { label: stri
       <View style={{ flex: 1, gap: 4 }}>
         <Text variant="eyebrow" style={{ color: colors.muted }}>{label}</Text>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-          <Chip size="sm" variant={state === "later" || state === "soon" || state === "none" ? "soft" : "primary"} color={chipColor}>
-            <Chip.Label className="font-body-semibold">{dueText(date, now)}</Chip.Label>
-          </Chip>
+          <StatusChip label={dueText(date, now)} tone={chipColor} solid={state === "overdue" || state === "today"} />
           {every ? <Text variant="small">every {every} days</Text> : null}
         </View>
       </View>

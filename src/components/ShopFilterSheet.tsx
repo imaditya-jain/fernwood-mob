@@ -1,11 +1,11 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Switch } from "heroui-native";
 import { useEffect, useState } from "react";
 import { Modal, Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button } from "@/components/Button";
 import { Text } from "@/components/Text";
+import { ToggleSwitch } from "@/components/ui/ToggleSwitch";
 import { LIGHT_BUCKETS, type LightId, NO_FILTERS, PRICE_BANDS, type ShopFilters, SORT_OPTIONS } from "@/lib/shop-filters";
 import { colors, fonts, radius } from "@/theme/tokens";
 
@@ -84,7 +84,7 @@ export function ShopFilterSheet({ visible, filters, lightAvailable, countFor, on
               </Text>
               <Text variant="small">Hide what is sold out</Text>
             </View>
-            <Switch isSelected={draft.inStockOnly} onSelectedChange={(value) => setDraft((d) => ({ ...d, inStockOnly: value }))} />
+            <ToggleSwitch label="In stock only" value={draft.inStockOnly} onValueChange={(value) => setDraft((d) => ({ ...d, inStockOnly: value }))} />
           </Pressable>
 
           <Section title="Price">

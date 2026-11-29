@@ -9,7 +9,7 @@ import {
 } from "@expo-google-fonts/work-sans";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
-import { Stack } from "expo-router";
+import { type ErrorBoundaryProps, Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
@@ -21,7 +21,9 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 
 import "@/global.css";
+import { Uniwind } from "uniwind";
 
+import { ScreenError } from "@/components/ScreenError";
 import { AuthProvider } from "@/features/auth/AuthProvider";
 import { JungleIntro } from "@/features/intro/JungleIntro";
 import { prefetchStorefront } from "@/lib/shopify/prefetch";
@@ -39,6 +41,14 @@ void SplashScreen.preventAutoHideAsync();
 SplashScreen.setOptions({ duration: 350, fade: true });
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1 } } });
+
+// Fernwood is a light-only app: never follow the phone into dark mode (HeroUI would switch to its own palette).
+Uniwind.setTheme("light");
+
+/** Expo Router shows this instead of a crash when a screen throws. */
+export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
+  return <ScreenError onRetry={() => void retry()} />;
+}
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({
