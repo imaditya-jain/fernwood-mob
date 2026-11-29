@@ -1,6 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 
-import { fetchCollectionProducts, fetchCollections, fetchProduct, fetchProducts } from "./catalog";
+import { rankUpsell } from "@/lib/upsell";
+
+import {
+  fetchCollectionProducts,
+  fetchCollections,
+  fetchProduct,
+  fetchProducts,
+  fetchRecommendedHandles,
+} from "./catalog";
 
 const FIVE_MINUTES = 5 * 60 * 1000;
 const options = { staleTime: FIVE_MINUTES } as const;
@@ -20,4 +28,31 @@ export const useBestSellers = () =>
     queryKey: ["collection-products", "home-best-sellers"],
     queryFn: () => fetchCollectionProducts("home-best-sellers"),
     ...options,
+  });
+
+/**
+ * "Complete the set" for the cart: Shopify's complementary then related picks for the last two lines,
+ * topped up with care products. A failed recommendation call only means fewer suggestions.
+ */
+export const useUpsell = (cartHandles: string[]) =>
+  useQuery({
+    queryKey: ["upsell", cartHandles.join(",")],
+    enabled: cartHandles.length > 0,
+    ...options,
+    queryFn: async () => {
+      const catalogue = await fetchProducts();
+      const seeds = cartHandles.slice(-2);
+      const settle = (promise: Promise<string[]>) => promise.catch(() => [] as string[]);
+      const complementary = await Promise.all(
+        seeds.map((handle) => settle(fetchRecommendedHandles(handle, "COMPLEMENTARY"))),
+      );
+      const related = await Promise.all(
+        seeds.map((handle) => settle(fetchRecommendedHandles(handle, "RELATED"))),
+      );
+      return rankUpsell({
+        inCart: cartHandles,
+        recommended: [...complementary.flat(), ...related.flat()],
+        catalogue,
+      });
+    },
   });
