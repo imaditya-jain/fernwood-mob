@@ -55,7 +55,9 @@ export function GardenerCard({ context }: { context: ServiceContext }) {
     return (
       <Animated.View entering={FadeInDown.duration(400)}>
         <Pressable accessibilityRole="link" accessibilityLabel={`${copy.title}. See gardener plans`} onPress={open} style={({ pressed }) => [styles.compact, pressed && { transform: [{ scale: 0.985 }] }]}>
-          <LottieView source={require("../../assets/lottie/watering.json")} autoPlay={!reduced} loop={!reduced} {...(reduced ? { progress: 0.4 } : {})} style={styles.compactLottie} />
+          <View style={styles.compactBadge}>
+            <Ionicons name="leaf" size={26} color={colors.moss} />
+          </View>
           <View style={{ flex: 1 }}>
             <Text variant="eyebrow" style={{ color: colors.clay }}>{copy.eyebrow}</Text>
             <Text variant="body" style={{ color: colors.forest, fontFamily: fonts.bodySemibold, marginTop: 2 }}>{copy.title}</Text>
@@ -82,7 +84,6 @@ export function GardenerCard({ context }: { context: ServiceContext }) {
             <Ionicons name="location-outline" size={13} color={colors.cream} />
             <Text variant="small" style={styles.pillText}>Nagpur · Pune · Mumbai</Text>
           </Glass>
-          <LottieView source={require("../../assets/lottie/watering.json")} autoPlay={!reduced} loop={!reduced} {...(reduced ? { progress: 0.4 } : {})} style={styles.featureLottie} />
         </View>
         <View style={styles.featureBody}>
           <Text variant="eyebrow" style={{ color: colors.sage }}>{copy.eyebrow}</Text>
@@ -126,14 +127,13 @@ export function WholesaleCard() {
 const styles = StyleSheet.create({
   feature: { borderRadius: radius.xl, overflow: "hidden", minHeight: 380, justifyContent: "space-between", backgroundColor: colors.forestDeep, ...shadow.card },
   featureTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", padding: 14 },
-  featureLottie: { width: 110, height: 110, marginTop: -8, marginRight: -6 },
   featureBody: { padding: 22, paddingTop: 0 },
   featureFoot: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 18, gap: 12 },
   pill: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 7, overflow: "hidden" },
   pillText: { color: colors.cream, fontFamily: fonts.bodyMedium, fontSize: 12.5 },
   cta: { flexDirection: "row", alignItems: "center", gap: 8, alignSelf: "flex-start", backgroundColor: colors.cream, borderRadius: radius.pill, paddingHorizontal: 20, minHeight: 48 },
   compact: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: colors.card, borderRadius: radius.xl, padding: 14, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, ...shadow.soft },
-  compactLottie: { width: 64, height: 64 },
+  compactBadge: { width: 52, height: 52, borderRadius: 18, backgroundColor: colors.sageLight, alignItems: "center", justifyContent: "center" },
   compactGo: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.forest, alignItems: "center", justifyContent: "center" },
   trade: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: colors.sageLight, borderRadius: radius.xl, padding: 20, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
 });
