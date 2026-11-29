@@ -23,6 +23,7 @@ import { AuthProvider } from "@/features/auth/AuthProvider";
 import { JungleIntro } from "@/features/intro/JungleIntro";
 import { prefetchStorefront } from "@/lib/shopify/prefetch";
 import { PushRegistration } from "@/features/push/PushRegistration";
+import { CareReminderSync } from "@/features/care/CareReminderSync";
 import { FlyLeafHost, lastTouch } from "@/features/cart/FlyLeaf";
 import { UploadBanner } from "@/features/reels/UploadBanner";
 import { UploadProvider } from "@/features/reels/UploadProvider";
@@ -82,6 +83,7 @@ export default function RootLayout() {
       <CartProvider>
       <UploadProvider>
       <PushRegistration />
+      <CareReminderSync />
       <StatusBar style="dark" />
       <View
         style={{ flex: 1 }}
@@ -106,6 +108,7 @@ export default function RootLayout() {
         <Stack.Screen name="product/[handle]" />
         <Stack.Screen name="plant-finder" />
         <Stack.Screen name="doctor" />
+        <Stack.Screen name="care" />
         <Stack.Screen name="gardener" />
         <Stack.Screen name="gifts" />
         <Stack.Screen name="wholesale" />
