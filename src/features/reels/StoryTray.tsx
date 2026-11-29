@@ -1,4 +1,4 @@
-import { Avatar as HeroAvatar } from "heroui-native";
+import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 
@@ -52,15 +52,19 @@ export function StoryTray({ groups, watched, onOpen, compact = false }: { groups
   );
 }
 
-/** The picture (or initial) inside a ring: HeroUI's Avatar handles loading and the fallback letter. */
+/**
+ * The picture inside a ring, with the author's initial underneath it as a fallback while (or if) the picture does not
+ * load. Plain views on purpose: this sits in a row people see first, so its layout must never depend on styling that
+ * might not be ready.
+ */
 function Avatar({ uri, letter, compact }: { uri: string | null; letter: string; compact: boolean }) {
   const size = compact ? 50 : 62;
   return (
-    <View style={{ width: size + 4, height: size + 4, borderRadius: (size + 4) / 2, borderWidth: 2, borderColor: colors.cream, overflow: "hidden", alignItems: "center", justifyContent: "center", backgroundColor: colors.card }}>
-      <HeroAvatar alt={letter} size="lg" color="default" className={compact ? "size-[50px]" : "size-[62px]"}>
-        {uri ? <HeroAvatar.Image source={{ uri }} /> : null}
-        <HeroAvatar.Fallback className="font-display">{letter}</HeroAvatar.Fallback>
-      </HeroAvatar>
+    <View style={{ width: size + 4, height: size + 4, borderRadius: (size + 4) / 2, borderWidth: 2, borderColor: colors.cream, overflow: "hidden", alignItems: "center", justifyContent: "center", backgroundColor: colors.sageLight }}>
+      <Text variant="title" style={{ fontSize: compact ? 18 : 22, color: colors.forest }}>
+        {letter}
+      </Text>
+      {uri ? <Image source={{ uri }} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}
     </View>
   );
 }
