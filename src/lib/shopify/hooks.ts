@@ -6,6 +6,7 @@ import {
   fetchCollectionProducts,
   fetchCollections,
   fetchProduct,
+  fetchProductDescription,
   fetchProducts,
   fetchRecommendedHandles,
 } from "./catalog";
@@ -55,4 +56,11 @@ export const useUpsell = (cartHandles: string[]) =>
         catalogue,
       });
     },
+  });
+
+export const useProductDescription = (handle: string) =>
+  useQuery({
+    queryKey: ["product-description", handle],
+    queryFn: () => fetchProductDescription(handle),
+    ...options,
   });

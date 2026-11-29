@@ -175,3 +175,17 @@ export async function fetchRecommendedHandles(
     .parse(await storefrontQuery(RECOMMENDATIONS_QUERY, { handle, intent }));
   return (data.productRecommendations ?? []).map((product) => product.handle);
 }
+
+const DESCRIPTION_QUERY = /* GraphQL */ `
+  query ProductDescription($handle: String!) {
+    product(handle: $handle) { descriptionHtml }
+  }
+`;
+
+/** The product's long description as the HTML written in Shopify (read as text blocks by `parseDescription`). */
+export async function fetchProductDescription(handle: string): Promise<string> {
+  const data = z
+    .object({ product: z.object({ descriptionHtml: z.string() }).nullable() })
+    .parse(await storefrontQuery(DESCRIPTION_QUERY, { handle }));
+  return data.product?.descriptionHtml ?? "";
+}
