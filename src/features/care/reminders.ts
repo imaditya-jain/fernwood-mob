@@ -1,0 +1,59 @@
+import * as Notifications from "expo-notifications";
+import { Platform } from "react-native";
+
+import { planReminders } from "@/lib/care-reminders";
+import type { CarePlant } from "@/lib/plant-care";
+import { colors } from "@/theme/tokens";
+
+const CHANNEL = "care";
+const isCare = (request: Notifications.NotificationRequest) => request.identifier.startsWith("care-");
+
+async function ensureChannel(): Promise<void> {
+  if (Platform.OS !== "android") return;
+  await Notifications.setNotificationChannelAsync(CHANNEL, {
+    name: "Plant care reminders",
+    importance: Notifications.AndroidImportance.DEFAULT,
+    lightColor: colors.forest,
+  });
+}
+
+/** True when reminders may be shown. Asks once (with the system prompt) only when `ask` is set. */
+export async function reminderPermission(ask: boolean): Promise<boolean> {
+  await ensureChannel();
+  const existing = await Notifications.getPermissionsAsync();
+  if (existing.status === "granted") return true;
+  if (!ask || !existing.canAskAgain) return false;
+  return (await Notifications.requestPermissionsAsync()).status === "granted";
+}
+
+/** Removes every care reminder from this phone (signing out, or no plants left). */
+export async function clearCareReminders(): Promise<void> {
+  const pending = await Notifications.getAllScheduledNotificationsAsync();
+  await Promise.all(pending.filter(isCare).map((request) => Notifications.cancelScheduledNotificationAsync(request.identifier)));
+}
+
+/**
+ * Makes the phone's scheduled care reminders match the plants: old care reminders are dropped and the planned ones are
+ * scheduled again (other notifications are left alone). Without permission nothing is scheduled. Never throws: a
+ * reminder is a convenience and must not break a screen.
+ */
+export async function syncCareReminders(plants: CarePlant[], now = new Date()): Promise<void> {
+  try {
+    if (!(await reminderPermission(false))) return;
+    await clearCareReminders();
+    for (const reminder of planReminders(plants, now)) {
+      await Notifications.scheduleNotificationAsync({
+        identifier: reminder.id,
+        content: {
+          title: reminder.title,
+          body: reminder.body,
+          data: { kind: "care", plantId: reminder.plantId, task: reminder.task },
+          ...(Platform.OS === "android" ? { channelId: CHANNEL } : {}),
+        },
+        trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: reminder.date, ...(Platform.OS === "android" ? { channelId: CHANNEL } : {}) },
+      });
+    }
+  } catch {
+    // Scheduling failed (permission revoked, OS limit): the care screen still shows what is due.
+  }
+}

@@ -14,6 +14,7 @@ import { Page } from "@/components/Page";
 import { Text } from "@/components/Text";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { ApiError, apiRequest } from "@/lib/api";
+import { COMMUNITY } from "@/lib/community-names";
 import { useTabBarSpace } from "@/theme/useTabBarSpace";
 import { AVATAR_BAND } from "@/theme/layout";
 import { pullRefreshControl, usePullRefresh } from "@/lib/usePullRefresh";
@@ -99,6 +100,10 @@ export default function AccountScreen() {
       ? [{ icon: "person-add-outline" as const, label: (requests.data ?? 0) > 0 ? `Follow requests (${requests.data})` : "Follow requests", onPress: () => router.push("/reel/requests") }]
       : []),
     { icon: "receipt-outline", label: "Your orders", onPress: () => router.push("/orders") },
+    { icon: "water-outline", label: "My plants and reminders", onPress: () => router.push("/care") },
+    { icon: "heart-outline", label: "Wishlist", onPress: () => router.push("/wishlist") },
+    { icon: "bookmark-outline", label: `Your ${COMMUNITY.saved}`, onPress: () => router.push({ pathname: "/reels", params: { tab: "vault" } }) },
+    { icon: "notifications-outline", label: "Order updates", onPress: () => router.push("/notifications") },
     { icon: "chatbubble-ellipses-outline", label: "Contact us", onPress: () => router.push("/contact") },
     ...HELP.map((page) => ({ icon: "book-outline" as const, label: page.label, onPress: () => void WebBrowser.openBrowserAsync(`${SITE}${page.path}`) })),
   ];
@@ -157,7 +162,7 @@ export default function AccountScreen() {
                 Private account
               </Text>
               <Text variant="small">
-                {privacy.data.isPrivate ? "Only people you accept can see your posts and reels." : "Anyone can see your posts and reels."}
+                {privacy.data.isPrivate ? `Only people you accept can see your ${COMMUNITY.post.many}, ${COMMUNITY.reel.many} and ${COMMUNITY.story.many}.` : `Anyone can see your ${COMMUNITY.post.many}, ${COMMUNITY.reel.many} and ${COMMUNITY.story.many}.`}
               </Text>
             </View>
             <Switch

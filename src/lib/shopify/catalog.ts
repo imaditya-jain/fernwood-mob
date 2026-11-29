@@ -158,3 +158,34 @@ export async function fetchCollectionProducts(handle: string): Promise<Product[]
     .parse(await storefrontQuery(COLLECTION_PRODUCTS_QUERY, { handle, first: 100 }));
   return (data.collection?.products.nodes ?? []).map(toProduct);
 }
+
+const RECOMMENDATIONS_QUERY = /* GraphQL */ `
+  query ProductRecommendations($handle: String!, $intent: ProductRecommendationIntent!) {
+    productRecommendations(productHandle: $handle, intent: $intent) { handle }
+  }
+`;
+
+/** Handles Shopify recommends next to a product, best first (`COMPLEMENTARY` is set up in Search & Discovery). */
+export async function fetchRecommendedHandles(
+  handle: string,
+  intent: "COMPLEMENTARY" | "RELATED",
+): Promise<string[]> {
+  const data = z
+    .object({ productRecommendations: z.array(z.object({ handle: z.string() })).nullable() })
+    .parse(await storefrontQuery(RECOMMENDATIONS_QUERY, { handle, intent }));
+  return (data.productRecommendations ?? []).map((product) => product.handle);
+}
+
+const DESCRIPTION_QUERY = /* GraphQL */ `
+  query ProductDescription($handle: String!) {
+    product(handle: $handle) { descriptionHtml }
+  }
+`;
+
+/** The product's long description as the HTML written in Shopify (read as text blocks by `parseDescription`). */
+export async function fetchProductDescription(handle: string): Promise<string> {
+  const data = z
+    .object({ product: z.object({ descriptionHtml: z.string() }).nullable() })
+    .parse(await storefrontQuery(DESCRIPTION_QUERY, { handle }));
+  return data.product?.descriptionHtml ?? "";
+}

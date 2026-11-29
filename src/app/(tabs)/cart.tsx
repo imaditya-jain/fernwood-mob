@@ -11,6 +11,7 @@ import { Glass } from "@/components/Glass";
 import { Text } from "@/components/Text";
 import { useCart } from "@/features/cart/CartProvider";
 import { MAX_LINE_QUANTITY } from "@/lib/cart";
+import { useUpsell } from "@/lib/shopify/hooks";
 import { useLayout } from "@/theme/responsive";
 import { useTabBarSpace } from "@/theme/useTabBarSpace";
 import { AVATAR_BAND } from "@/theme/layout";
@@ -23,7 +24,8 @@ const money = (amount: string, currency: string) =>
 export default function CartScreen() {
   const insets = useSafeAreaInsets();
   const pull = usePullRefresh(() => refresh());
-  const { cart, busy, error, setQuantity, remove, refresh } = useCart();
+  const { cart, busy, error, setQuantity, remove, refresh, add } = useCart();
+  const upsell = useUpsell(cart?.lines.map((line) => line.slug) ?? []);
   const tabSpace = useTabBarSpace();
   const { twoPane } = useLayout();
 
@@ -110,6 +112,43 @@ export default function CartScreen() {
             </Pressable>
           </Animated.View>
         ))}
+        {upsell.data && upsell.data.length > 0 ? (
+          <View style={{ marginTop: 6 }}>
+            <Text variant="title" style={{ color: colors.cream, fontSize: 18, marginBottom: 10 }}>
+              Complete the set
+            </Text>
+            <View style={{ gap: 10 }}>
+              {upsell.data.map((item) => (
+                <View key={item.slug} style={styles.suggest}>
+                  <Link href={`/product/${item.slug}`} asChild>
+                    <Pressable accessibilityRole="link" accessibilityLabel={item.name} style={{ flexDirection: "row", flex: 1, alignItems: "center", gap: 12 }}>
+                      <Image source={{ uri: item.image }} style={styles.suggestThumb} contentFit="cover" />
+                      <View style={{ flex: 1 }}>
+                        <Text variant="body" numberOfLines={1} style={{ color: colors.cream, fontFamily: fonts.bodySemibold }}>
+                          {item.name}
+                        </Text>
+                        <Text variant="small" style={{ color: colors.sage }}>
+                          {money(String(item.price), cart.subtotal.currency)}
+                        </Text>
+                      </View>
+                    </Pressable>
+                  </Link>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Add to cart: ${item.name}`}
+                    disabled={busy}
+                    onPress={() => void add(item.variantId)}
+                    style={[styles.suggestAdd, busy && { opacity: 0.5 }]}
+                  >
+                    <Text variant="small" style={{ color: colors.cream, fontFamily: fonts.bodySemibold }}>
+                      Add
+                    </Text>
+                  </Pressable>
+                </View>
+              ))}
+            </View>
+          </View>
+        ) : null}
       </ScrollView>
       <Glass tint="dark" intensity={50} style={[styles.footer, twoPane ? { width: 380, alignSelf: "flex-start", marginTop: 20, marginRight: 24 } : { marginBottom: tabSpace - 12 }]}>
         {error ? (
@@ -149,5 +188,8 @@ const styles = StyleSheet.create({
   stepper: { flexDirection: "row", alignItems: "center", borderRadius: radius.pill, borderWidth: 1, borderColor: "rgba(250,243,229,0.3)" },
   stepBtn: { width: 36, height: 36, alignItems: "center", justifyContent: "center" },
   qty: { minWidth: 24, textAlign: "center", color: colors.cream },
+  suggest: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "rgba(250,243,229,0.06)", borderRadius: radius.xl, padding: 10, borderWidth: StyleSheet.hairlineWidth, borderColor: "rgba(250,243,229,0.18)" },
+  suggestThumb: { width: 52, height: 64, borderRadius: radius.md, backgroundColor: colors.sand },
+  suggestAdd: { minHeight: 44, minWidth: 64, alignItems: "center", justifyContent: "center", borderRadius: radius.pill, borderWidth: 1, borderColor: "rgba(250,243,229,0.3)", paddingHorizontal: 16 },
   footer: { marginHorizontal: 16, padding: 18, borderRadius: radius.xl },
 });

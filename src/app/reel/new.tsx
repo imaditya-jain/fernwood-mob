@@ -17,7 +17,8 @@ import { Text } from "@/components/Text";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { ApiError, apiRequest } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
-import { PHOTO_ASPECT, REEL_ASPECT, REEL_LIMITS, REEL_TOPIC_LABELS, REEL_TOPICS, type ReelTopic } from "@/lib/reels";
+import { COMMUNITY } from "@/lib/community-names";
+import { PHOTO_ASPECT, REEL_ASPECT, REEL_LIMITS, REEL_TOPIC_LABELS, REEL_TOPICS, type ReelFormat, type ReelTopic } from "@/lib/reels";
 import { useUpload } from "@/features/reels/UploadProvider";
 import { ProductPicker } from "@/features/reels/ProductPicker";
 import { useProducts } from "@/lib/shopify/hooks";
@@ -82,13 +83,15 @@ function VideoPreview({ uri }: { uri: string }) {
 export default function NewReelScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { mode } = useLocalSearchParams<{ mode?: "photo" | "video" }>();
+  const { mode, format: presetFormat } = useLocalSearchParams<{ mode?: "photo" | "video"; format?: "story" }>();
   const { start } = useUpload();
   const { status } = useAuth();
   const { data: catalogue } = useProducts();
   const [picked, setPicked] = useState<Picked | null>(null);
   const [caption, setCaption] = useState("");
   const [topic, setTopic] = useState<ReelTopic | null>(null);
+  /** `null` = the default for the file: a photo is a Frame, a video a Flick. A Drop can be either. */
+  const [chosenFormat, setChosenFormat] = useState<ReelFormat | null>(presetFormat === "story" ? "story" : null);
   const [handles, setHandles] = useState<string[]>([]);
   const [picking, setPicking] = useState(false);
   const [showProducts, setShowProducts] = useState(false);
@@ -115,8 +118,10 @@ export default function NewReelScreen() {
 
   const submit = () => {
     if (!picked || !topic) return;
+    const format: ReelFormat = chosenFormat === "story" ? "story" : picked.kind === "video" ? "reel" : "post";
     const started = start({
       kind: picked.kind,
+      format,
       uri: picked.uri,
       contentType: picked.contentType,
       sizeBytes: picked.sizeBytes,
@@ -144,7 +149,7 @@ export default function NewReelScreen() {
         <Pressable accessibilityRole="button" accessibilityLabel="Back" hitSlop={12} onPress={() => router.back()} style={{ padding: 8 }}>
           <Ionicons name="chevron-back" size={26} color={colors.forest} />
         </Pressable>
-        <Text variant="title">{mode === "photo" ? "New photo post" : "New reel"}</Text>
+        <Text variant="title">{presetFormat === "story" ? `New ${COMMUNITY.story.one}` : mode === "photo" ? `New ${COMMUNITY.post.one}` : mode === "video" ? `New ${COMMUNITY.reel.one}` : "Share to Pulse"}</Text>
       </View>
       <ScrollView contentContainerStyle={{ padding: 20, gap: 18, paddingBottom: insets.bottom + 40 }} keyboardShouldPersistTaps="handled">
         <Pressable
@@ -175,6 +180,35 @@ export default function NewReelScreen() {
             {picked.kind === "video" ? `Video · ${Math.round(picked.durationMs / 1000)} s · ` : "Photo · "}
             {megabytes(picked.sizeBytes)}
           </Text>
+        ) : null}
+
+        {picked ? (
+          <View style={{ gap: 8 }}>
+            <Text variant="small" style={{ fontWeight: "600", color: colors.forest }}>
+              Where should it go?
+            </Text>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+              {[
+                { id: null, label: picked.kind === "video" ? `${COMMUNITY.reel.one} · 24 hours` : `${COMMUNITY.post.one} · stays up` },
+                { id: "story" as const, label: `${COMMUNITY.story.one} · 24 hours` },
+              ].map((option) => {
+                const on = (chosenFormat === "story") === (option.id === "story");
+                return (
+                  <Pressable
+                    key={option.label}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: on }}
+                    onPress={() => setChosenFormat(option.id)}
+                    style={{ minHeight: 44, paddingHorizontal: 18, borderRadius: radius.pill, justifyContent: "center", backgroundColor: on ? colors.forest : colors.card, borderWidth: 1, borderColor: on ? colors.forest : colors.border }}
+                  >
+                    <Text variant="small" style={{ color: on ? colors.cream : colors.text, fontWeight: "600" }}>
+                      {option.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
         ) : null}
 
         <View style={{ gap: 8 }}>
@@ -236,7 +270,7 @@ export default function NewReelScreen() {
             </Text>
             <Ionicons name="chevron-forward" size={20} color={colors.muted} />
           </Pressable>
-          <Text variant="small">Viewers will see a small shop button on your reel.</Text>
+          <Text variant="small">Viewers can add these straight to their cart or wishlist.</Text>
         </View>
 
         {error ? (

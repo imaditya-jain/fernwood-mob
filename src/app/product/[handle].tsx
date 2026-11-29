@@ -17,7 +17,9 @@ import { useGiftForm } from "@/features/gifts/useGiftForm";
 import { isBouquet, isGift } from "@/lib/gift";
 import { formatPrice } from "@/lib/format";
 import { useCart } from "@/features/cart/CartProvider";
-import { useProduct } from "@/lib/shopify/hooks";
+import { BoughtTogether } from "@/components/BoughtTogether";
+import { ProductDescription } from "@/components/ProductDescription";
+import { useProduct, useProductDescription } from "@/lib/shopify/hooks";
 import { useLayout } from "@/theme/responsive";
 import { pullRefreshControl, usePullRefresh } from "@/lib/usePullRefresh";
 import { colors, radius, shadow } from "@/theme/tokens";
@@ -29,6 +31,7 @@ export default function ProductScreen() {
   const pull = usePullRefresh(() => refetch());
   const { data: product, isPending, isError, refetch } = useProduct(handle);
   const { add, error } = useCart();
+  const description = useProductDescription(handle);
   const { twoPane, width: windowWidth } = useLayout();
   const [failed, setFailed] = useState(false);
   const gift = isGift(product ?? { category: "" });
@@ -116,6 +119,13 @@ export default function ProductScreen() {
             ))}
           </View>
           {gift ? <GiftFields form={giftForm} bouquet={bouquet} /> : null}
+          {description.data ? <ProductDescription html={description.data} /> : null}
+          {!gift && product.inStock && product.variantId ? (
+            <BoughtTogether
+              main={{ slug: product.slug, name: product.name, image: product.image, price: product.price, variantId: product.variantId }}
+              onAdded={() => router.navigate("/cart")}
+            />
+          ) : null}
         </Animated.View>
       </KeyboardAwareScrollView>
       <Glass intensity={70} style={[styles.bar, { paddingBottom: insets.bottom + 12 }]}>

@@ -4,10 +4,12 @@ import * as Haptics from "expo-haptics";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
 import { ApiError, apiRequest } from "@/lib/api";
-import type { ReelTopic } from "@/lib/reels";
+import { FORMAT_LABEL } from "@/lib/community-names";
+import type { ReelFormat, ReelTopic } from "@/lib/reels";
 
 export type UploadJob = {
   kind: "image" | "video";
+  format: ReelFormat;
   uri: string;
   contentType: string;
   sizeBytes: number;
@@ -82,6 +84,7 @@ export function UploadProvider({ children }: { children: ReactNode }) {
           method: "POST",
           json: {
             kind: current.kind,
+            format: current.format,
             contentType: current.contentType,
             sizeBytes: current.sizeBytes,
             aspectRatio: current.aspectRatio,
@@ -111,7 +114,7 @@ export function UploadProvider({ children }: { children: ReactNode }) {
         void client.invalidateQueries({ queryKey: ["reel-author"] });
         void client.invalidateQueries({ queryKey: ["reel"] });
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-        setState((s) => ({ ...s, phase: "done", progress: 1, message: current.kind === "video" ? "Your reel is live. It disappears in 24 hours." : "Your post is live." }));
+        setState((s) => ({ ...s, phase: "done", progress: 1, message: current.format === "post" ? `Your ${FORMAT_LABEL.post} is live.` : `Your ${FORMAT_LABEL[current.format]} is live. It disappears in 24 hours.` }));
         hideTimer.current = setTimeout(() => setState(IDLE), 5000);
         job.current = null;
       } catch (error) {

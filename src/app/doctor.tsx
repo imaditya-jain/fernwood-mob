@@ -289,7 +289,9 @@ export default function DoctorScreen() {
       <View style={[styles.top, { paddingTop: insets.top + 8 }]}>
         <BackButton onDark />
         <Text variant="eyebrow" style={{ color: colors.sage }}>Plant Doctor</Text>
-        <View style={{ width: 26 }} />
+        <Pressable accessibilityRole="button" accessibilityLabel="My plants and reminders" hitSlop={8} onPress={() => router.push("/care")} style={{ minWidth: 44, minHeight: 44, alignItems: "flex-end", justifyContent: "center" }}>
+          <Ionicons name="water-outline" size={24} color={colors.cream} />
+        </Pressable>
       </View>
       <KeyboardAwareScrollView refreshControl={pullRefreshControl(pull)} style={isTablet ? { width: "100%", maxWidth: twoPane ? 1100 : 780, alignSelf: "center" } : undefined} bottomOffset={96} contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 40, gap: 18 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         {status === "loading" || (status === "authenticated" && history.isLoading) ? (

@@ -25,7 +25,7 @@ export function UploadBanner() {
 
   const failed = upload.phase === "error";
   const done = upload.phase === "done";
-  const title = failed ? "Couldn't post" : done ? "Posted" : upload.phase === "finishing" ? "Almost done…" : upload.kind === "video" ? "Posting your reel…" : "Posting your photo…";
+  const title = failed ? "Couldn't post" : done ? "Posted" : upload.phase === "finishing" ? "Almost done…" : "Sharing to Pulse…";
 
   return (
     <Animated.View

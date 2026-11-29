@@ -12,6 +12,7 @@ import { Text } from "@/components/Text";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { FollowButton } from "@/features/reels/FollowButton";
 import { readReels } from "@/features/reels/useReels";
+import { COMMUNITY } from "@/lib/community-names";
 import { type AuthorProfile, type FollowStatus, type Reel, timeLeft } from "@/lib/reels";
 import { useLayout } from "@/theme/responsive";
 import { pullRefreshControl, usePullRefresh } from "@/lib/usePullRefresh";
@@ -101,8 +102,8 @@ export default function AuthorScreen() {
                     </Text>
                   </View>
                   <View style={{ flex: 1, flexDirection: "row" }}>
-                    <Stat value={profile.posts} label="Posts" />
-                    <Stat value={profile.reels} label="Reels" />
+                    <Stat value={profile.posts} label={COMMUNITY.post.many} />
+                    <Stat value={profile.reels} label={COMMUNITY.reel.many} />
                     <Stat value={profile.followers} label="Followers" />
                     <Stat value={profile.following} label="Following" />
                   </View>
@@ -120,8 +121,8 @@ export default function AuthorScreen() {
               <View style={{ flexDirection: "row", borderBottomWidth: 1, borderBottomColor: colors.border }}>
                 {(
                   [
-                    { id: "posts", icon: "grid-outline", label: `Posts ${profile.posts}` },
-                    { id: "reels", icon: "play-circle-outline", label: `Reels ${profile.reels}` },
+                    { id: "posts", icon: "grid-outline", label: `${COMMUNITY.post.many} ${profile.posts}` },
+                    { id: "reels", icon: "play-circle-outline", label: `${COMMUNITY.reel.many} ${profile.reels}` },
                   ] as const
                 ).map((option) => {
                   const on = tab === option.id;

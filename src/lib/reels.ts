@@ -25,13 +25,23 @@ export const REEL_TOPIC_LABELS: Record<ReelTopic, string> = {
 
 export type ReelStatus = "uploading" | "pending" | "approved" | "rejected" | "removed";
 
-export type ReelProduct = { handle: string; name: string; price: number; image: string; inStock: boolean };
+export type ReelFormat = "story" | "post" | "reel";
+
+export type ReelProduct = {
+  handle: string;
+  name: string;
+  price: number;
+  image: string;
+  inStock: boolean;
+  /** What a cart line is made from; absent when the product cannot be bought from here. */
+  variantId?: string;
+};
 
 export type Reel = {
   id: string;
   kind: "image" | "video";
-  /** Photos are permanent posts; videos are reels that disappear 24 hours after they go live. */
-  format: "post" | "reel";
+  /** Posts (photos) stay; stories and reels disappear 24 hours after they go live. */
+  format: ReelFormat;
   /** Opaque public handle of the author, used for profiles and following. */
   authorKey: string;
   /** The viewer's follow state for this author ("none" for guests). */
@@ -47,6 +57,8 @@ export type Reel = {
   likes: number;
   comments: number;
   liked: boolean;
+  /** In the viewer's Vault. */
+  saved: boolean;
   products: ReelProduct[];
   status: ReelStatus;
   createdAt: string;
@@ -54,6 +66,16 @@ export type Reel = {
 };
 
 export type ReelComment = { id: string; text: string; author: string; mine: boolean; createdAt: string };
+
+/** One author's live stories (Drops), oldest first, for the tray and viewer. */
+export type StoryGroup = {
+  authorKey: string;
+  author: string;
+  mine: boolean;
+  followStatus: FollowStatus;
+  allViewed: boolean;
+  items: (Reel & { viewed: boolean })[];
+};
 
 export type ReelPage = { reels: Reel[]; nextCursor: string | null };
 
