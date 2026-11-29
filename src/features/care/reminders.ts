@@ -1,18 +1,22 @@
-import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
 
+import {
+  loadNotifications,
+  type NotificationsApi,
+} from "@/features/push/notifications";
 import { planReminders } from "@/lib/care-reminders";
 import type { CarePlant } from "@/lib/plant-care";
 import { colors } from "@/theme/tokens";
 
 const CHANNEL = "care";
-const isCare = (request: Notifications.NotificationRequest) => request.identifier.startsWith("care-");
+const isCare = (request: { identifier: string }) =>
+  request.identifier.startsWith("care-");
 
 /**
  * Android needs a channel before it shows a notification. Some environments (Expo Go on certain devices, a
  * half-initialised native module) refuse the call, so a refusal is swallowed: reminders then simply use the default channel.
  */
-async function ensureChannel(): Promise<void> {
+async function ensureChannel(Notifications: NotificationsApi): Promise<void> {
   if (Platform.OS !== "android") return;
   try {
     await Notifications.setNotificationChannelAsync(CHANNEL, {
@@ -28,7 +32,9 @@ async function ensureChannel(): Promise<void> {
 /** True when reminders may be shown. Asks once (with the system prompt) only when `ask` is set. */
 export async function reminderPermission(ask: boolean): Promise<boolean> {
   try {
-    await ensureChannel();
+    const Notifications = await loadNotifications();
+    if (!Notifications) return false;
+    await ensureChannel(Notifications);
     const existing = await Notifications.getPermissionsAsync();
     if (existing.status === "granted") return true;
     if (!ask || !existing.canAskAgain) return false;
@@ -42,8 +48,16 @@ export async function reminderPermission(ask: boolean): Promise<boolean> {
 /** Removes every care reminder from this phone (signing out, or no plants left). */
 export async function clearCareReminders(): Promise<void> {
   try {
+    const Notifications = await loadNotifications();
+    if (!Notifications) return;
     const pending = await Notifications.getAllScheduledNotificationsAsync();
-    await Promise.all(pending.filter(isCare).map((request) => Notifications.cancelScheduledNotificationAsync(request.identifier)));
+    await Promise.all(
+      pending
+        .filter(isCare)
+        .map((request) =>
+          Notifications.cancelScheduledNotificationAsync(request.identifier),
+        ),
+    );
   } catch {
     // Nothing to clear when the module is unavailable.
   }
@@ -54,20 +68,33 @@ export async function clearCareReminders(): Promise<void> {
  * scheduled again (other notifications are left alone). Without permission nothing is scheduled. Never throws: a
  * reminder is a convenience and must not break a screen.
  */
-export async function syncCareReminders(plants: CarePlant[], now = new Date()): Promise<void> {
+export async function syncCareReminders(
+  plants: CarePlant[],
+  now = new Date(),
+): Promise<void> {
   try {
     if (!(await reminderPermission(false))) return;
     await clearCareReminders();
+    const Notifications = await loadNotifications();
+    if (!Notifications) return;
     for (const reminder of planReminders(plants, now)) {
       await Notifications.scheduleNotificationAsync({
         identifier: reminder.id,
         content: {
           title: reminder.title,
           body: reminder.body,
-          data: { kind: "care", plantId: reminder.plantId, task: reminder.task },
+          data: {
+            kind: "care",
+            plantId: reminder.plantId,
+            task: reminder.task,
+          },
           ...(Platform.OS === "android" ? { channelId: CHANNEL } : {}),
         },
-        trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: reminder.date, ...(Platform.OS === "android" ? { channelId: CHANNEL } : {}) },
+        trigger: {
+          type: Notifications.SchedulableTriggerInputTypes.DATE,
+          date: reminder.date,
+          ...(Platform.OS === "android" ? { channelId: CHANNEL } : {}),
+        },
       });
     }
   } catch {

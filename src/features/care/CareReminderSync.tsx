@@ -1,10 +1,16 @@
-import * as Notifications from "expo-notifications";
+import {
+  loadNotifications,
+  type NotificationResponse,
+} from "@/features/push/notifications";
 import { useRouter } from "expo-router";
 import { useEffect } from "react";
 import { AppState } from "react-native";
 
 import { useAuth } from "@/features/auth/AuthProvider";
-import { clearCareReminders, syncCareReminders } from "@/features/care/reminders";
+import {
+  clearCareReminders,
+  syncCareReminders,
+} from "@/features/care/reminders";
 import { useCarePlants } from "@/features/care/useCare";
 
 /**
@@ -19,7 +25,8 @@ export function CareReminderSync() {
   const data = plants.data;
 
   useEffect(() => {
-    if (status === "anonymous") void clearCareReminders().catch(() => undefined);
+    if (status === "anonymous")
+      void clearCareReminders().catch(() => undefined);
   }, [status]);
 
   useEffect(() => {
@@ -32,17 +39,28 @@ export function CareReminderSync() {
   }, [data]);
 
   useEffect(() => {
-    const open = (response: Notifications.NotificationResponse | null) => {
-      if (response?.notification.request.content.data?.["kind"] === "care") router.push("/care");
+    const open = (response: NotificationResponse | null) => {
+      if (response?.notification.request.content.data?.["kind"] === "care")
+        router.push("/care");
     };
     let subscription: { remove: () => void } | undefined;
-    try {
-      subscription = Notifications.addNotificationResponseReceivedListener(open);
-    } catch {
-      subscription = undefined;
-    }
-    void Notifications.getLastNotificationResponseAsync().then(open).catch(() => undefined);
-    return () => subscription?.remove();
+    let cancelled = false;
+    void loadNotifications().then((Notifications) => {
+      if (!Notifications || cancelled) return;
+      try {
+        subscription =
+          Notifications.addNotificationResponseReceivedListener(open);
+      } catch {
+        subscription = undefined;
+      }
+      void Notifications.getLastNotificationResponseAsync()
+        .then(open)
+        .catch(() => undefined);
+    });
+    return () => {
+      cancelled = true;
+      subscription?.remove();
+    };
   }, [router]);
 
   return null;

@@ -12,5 +12,8 @@ export async function unregisterPush(): Promise<void> {
   const token = registeredToken;
   registeredToken = null;
   if (!token) return;
-  await apiRequest("/api/mobile/push", { method: "DELETE", json: { token } }).catch(() => undefined);
+  await apiRequest("/api/mobile/push", {
+    method: "DELETE",
+    json: { token },
+  }).catch(() => undefined);
 }
