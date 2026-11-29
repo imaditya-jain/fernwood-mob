@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Glass } from "@/components/Glass";
 import { ProductCard } from "@/components/ProductCard";
+import { GardenerCard, WholesaleCard } from "@/components/ServiceCards";
 import { Text } from "@/components/Text";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { timeOfDayGreeting } from "@/features/intro/greeting";
@@ -30,8 +31,6 @@ const ACTIONS = [
   { href: "/plant-finder", icon: "sparkles-outline", label: "Plant finder" },
   { href: "/doctor", icon: "medkit-outline", label: "Plant doctor" },
   { href: "/gifts", icon: "gift-outline", label: "Gifts" },
-  { href: "/gardener", icon: "leaf-outline", label: "Gardener" },
-  { href: "/wholesale", icon: "storefront-outline", label: "Wholesale" },
 ] as const;
 
 function SectionHeader({ eyebrow, title, action }: { eyebrow?: string; title: string; action?: { label: string; onPress: () => void } }) {
@@ -182,6 +181,14 @@ export default function HomeScreen() {
           />
         </View>
       ) : null}
+
+      <View style={{ marginTop: SECTION_GAP + 8 }}>
+        <SectionHeader eyebrow="Beyond the plants" title="Let us look after them with you" />
+        <View style={{ paddingHorizontal: SCREEN_PADDING, gap: 14 }}>
+          <GardenerCard context="home" />
+          <WholesaleCard />
+        </View>
+      </View>
 
       <View style={{ alignItems: "center", marginTop: 40, paddingHorizontal: SCREEN_PADDING, gap: 6 }}>
         <Ionicons name="leaf" size={22} color={colors.sage} />
