@@ -129,10 +129,10 @@ export default function HomeScreen() {
                 <Ionicons name={item.icon} size={20} color={item.accent} />
               </View>
               <View style={{ gap: 2 }}>
-                <Text variant="body" numberOfLines={1} style={{ color: item.fg, fontFamily: fonts.bodySemibold, fontSize: 14.5 }}>
+                <Text variant="body" style={{ color: item.fg, fontFamily: fonts.bodySemibold, fontSize: 14.5, lineHeight: 19 }}>
                   {item.label}
                 </Text>
-                <Text variant="small" numberOfLines={2} style={{ color: item.fg, opacity: 0.72, fontSize: 12, lineHeight: 16 }}>
+                <Text variant="small" style={{ color: item.fg, opacity: 0.72, fontSize: 12, lineHeight: 16 }}>
                   {item.hint}
                 </Text>
               </View>
@@ -212,7 +212,7 @@ const styles = StyleSheet.create({
   searchGo: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.forest, alignItems: "center", justifyContent: "center" },
   sectionHeader: { flexDirection: "row", alignItems: "flex-end", paddingHorizontal: SCREEN_PADDING, marginBottom: 14 },
   tiles: { flexDirection: "row", gap: 10, paddingHorizontal: SCREEN_PADDING },
-  tile: { minHeight: 124, borderRadius: radius.lg, padding: 12, justifyContent: "space-between", ...shadow.soft },
+  tile: { minHeight: 132, borderRadius: radius.lg, padding: 12, gap: 14, justifyContent: "space-between", ...shadow.soft },
   tileIcon: { width: 40, height: 40, borderRadius: 14, alignItems: "center", justifyContent: "center" },
   actionIcon: { width: 62, height: 62, borderRadius: 22, backgroundColor: colors.card, alignItems: "center", justifyContent: "center", borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, ...shadow.soft },
   ring: { width: 72, height: 72, borderRadius: 36, padding: 3, alignItems: "center", justifyContent: "center" },
