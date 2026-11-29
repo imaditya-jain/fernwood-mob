@@ -13,6 +13,8 @@ import { useAuth } from "@/features/auth/AuthProvider";
 import { FollowButton } from "@/features/reels/FollowButton";
 import { CommentsSheet } from "@/features/reels/CommentsSheet";
 import { ShopSheet } from "@/features/reels/ShopSheet";
+import { useSaveReel } from "@/features/reels/useSaveReel";
+import { FORMAT_LABEL } from "@/lib/community-names";
 import { ApiError, apiRequest } from "@/lib/api";
 import { type FollowStatus, type Reel, REEL_TOPIC_LABELS, REPORT_REASONS, timeLeft } from "@/lib/reels";
 import { colors, radius } from "@/theme/tokens";
@@ -77,6 +79,7 @@ export function ReelItem({ reel, height, active, muted, onToggleMute, bottomInse
   const [comments, setComments] = useState(reel.comments);
   const [showComments, setShowComments] = useState(false);
   const [showShop, setShowShop] = useState(false);
+  const save = useSaveReel(reel.id, reel.saved);
 
   const toggleLike = () => {
     if (auth !== "authenticated") {
@@ -178,9 +181,10 @@ export function ReelItem({ reel, height, active, muted, onToggleMute, bottomInse
       <View style={{ position: "absolute", right: 12, bottom: bottomInset + 20, gap: 16 }}>
         <RailButton icon={liked ? "heart" : "heart-outline"} color={liked ? colors.clay : colors.cream} label={liked ? "Unlike" : "Like"} count={likes} onPress={toggleLike} />
         <RailButton icon="chatbubble-outline" label="Comments" count={comments} onPress={() => setShowComments(true)} />
+        <RailButton icon={save.saved ? "bookmark" : "bookmark-outline"} color={save.saved ? colors.clay : colors.cream} label={save.saved ? "Remove from your Vault" : "Save to your Vault"} onPress={save.toggle} />
         {reel.kind === "video" ? <RailButton icon={muted ? "volume-mute" : "volume-high"} label={muted ? "Turn sound on" : "Turn sound off"} onPress={onToggleMute} /> : null}
         {reel.mine ? <RailButton icon="create-outline" label="Edit" onPress={() => router.push({ pathname: "/reel/edit", params: { id: reel.id } })} /> : null}
-        <RailButton icon={reel.mine ? "trash-outline" : "flag-outline"} label={reel.mine ? "Delete reel" : "Report reel"} onPress={reel.mine ? remove : report} />
+        <RailButton icon={reel.mine ? "trash-outline" : "flag-outline"} label={reel.mine ? `Delete ${FORMAT_LABEL[reel.format]}` : `Report ${FORMAT_LABEL[reel.format]}`} onPress={reel.mine ? remove : report} />
       </View>
 
       <ShopSheet products={reel.products} visible={showShop} onClose={() => setShowShop(false)} />
@@ -195,7 +199,7 @@ function ShopCornerButton({ count, top, onPress }: { count: number; top: number;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Shop this reel, ${count} ${count === 1 ? "product" : "products"}`}
+      accessibilityLabel={`Shop this, ${count} ${count === 1 ? "product" : "products"}`}
       onPress={onPress}
       style={{ position: "absolute", top, right: 12, width: 48, height: 48, borderRadius: 24, backgroundColor: colors.cream, alignItems: "center", justifyContent: "center" }}
     >

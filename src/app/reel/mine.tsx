@@ -55,10 +55,10 @@ export default function MyReelsScreen() {
       <Page maxWidth={720}>
       <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 12, paddingBottom: 8 }}>
         <BackButton />
-        <Text variant="title">My reels</Text>
+        <Text variant="title">My posts</Text>
       </View>
       {status === "anonymous" ? (
-        <SignInPrompt icon="videocam-outline" title="Your reels live here" text="Sign in to see the reels you've shared." />
+        <SignInPrompt icon="videocam-outline" title="Your posts live here" text="Sign in to see what you've shared to Pulse." />
       ) : query.isPending ? (
         <Loading />
       ) : query.isError ? (
@@ -66,7 +66,7 @@ export default function MyReelsScreen() {
       ) : query.data.length === 0 ? (
         <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 32, gap: 10 }}>
           <Text variant="title">Nothing shared yet</Text>
-          <Button label="Create a reel" onPress={() => router.replace("/reel/new")} />
+          <Button label="Share to Pulse" onPress={() => router.replace("/reel/new")} />
         </View>
       ) : (
         <FlatList

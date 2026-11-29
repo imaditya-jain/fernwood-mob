@@ -4,16 +4,18 @@ import { Modal, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Text } from "@/components/Text";
+import { COMMUNITY } from "@/lib/community-names";
 import { colors, radius } from "@/theme/tokens";
 
 type IconName = React.ComponentProps<typeof Ionicons>["name"];
 
 const OPTIONS: { icon: IconName; label: string; note: string; href: Href }[] = [
-  { icon: "image-outline", label: "Post a photo", note: "Share a picture of your plants or garden", href: { pathname: "/reel/new", params: { mode: "photo" } } },
-  { icon: "videocam-outline", label: "Create a reel", note: "A video up to 30 seconds", href: { pathname: "/reel/new", params: { mode: "video" } } },
+  { icon: "image-outline", label: `Share a ${COMMUNITY.post.one}`, note: "A photo that stays on your profile", href: { pathname: "/reel/new", params: { mode: "photo" } } },
+  { icon: "videocam-outline", label: `Share a ${COMMUNITY.reel.one}`, note: "A video up to 30 seconds, gone after 24 hours", href: { pathname: "/reel/new", params: { mode: "video" } } },
+  { icon: "flash-outline", label: `Share a ${COMMUNITY.story.one}`, note: "A photo or video that disappears after 24 hours", href: { pathname: "/reel/new", params: { format: "story" } } },
 ];
 
-/** The "+" around the profile picture opens this, like creating a post or story on Instagram. */
+/** The "+" around the profile picture opens this, to share a Frame, a Flick or a Drop. */
 export function CreateMenu({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const router = useRouter();
   const insets = useSafeAreaInsets();

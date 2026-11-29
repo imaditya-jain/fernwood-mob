@@ -20,7 +20,7 @@ const SPRING = { damping: 20, stiffness: 230, mass: 0.7 } as const;
 
 /**
  * A small black pill at the top of the tab screens, inspired by the iPhone's Dynamic Island. Tap it and it
- * grows into a quick menu: post a reel, your reels, wishlist, order updates and the cart. On phones that have the
+ * grows into a quick menu: share to Pulse, your posts, wishlist, order updates and the cart. On phones that have the
  * hardware island it sits exactly over it, so the menu appears to grow out of the device itself.
  */
 export function DynamicIsland() {
@@ -68,7 +68,7 @@ export function DynamicIsland() {
 
     const items: { icon: IconName; label: string; href: Href; badge?: number; accent?: boolean }[] = [
     { icon: "search", label: "Search", href: { pathname: "/shop", params: { focus: String(Date.now()) } } },
-    { icon: "videocam-outline", label: "My reels", href: "/reel/mine" },
+    { icon: "videocam-outline", label: "My posts", href: "/reel/mine" },
     { icon: "heart-outline", label: "Wishlist", href: "/wishlist" },
     { icon: "notifications-outline", label: "Updates", href: "/notifications", badge: unread },
   ];

@@ -49,7 +49,7 @@ export default function TabsLayout() {
     >
       <Tabs.Screen name="index" options={tab("Home", "leaf-outline", "leaf")} />
       <Tabs.Screen name="shop" options={tab("Shop", "storefront-outline", "storefront")} />
-      <Tabs.Screen name="reels" options={tab("Reels", "play-circle-outline", "play-circle")} />
+      <Tabs.Screen name="reels" options={tab("Pulse", "pulse-outline", "pulse")} />
       <Tabs.Screen
         name="cart"
         options={{
