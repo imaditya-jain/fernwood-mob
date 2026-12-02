@@ -27,6 +27,7 @@ function Chip({ label, active, onPress }: { label: string; active: boolean; onPr
     <AnimatedPressable
       accessibilityRole="button"
       accessibilityState={{ selected: active }}
+      hitSlop={{ top: 4, bottom: 4 }}
       onPressIn={() => (press.value = withSpring(0.94, { damping: 18, stiffness: 340 }))}
       onPressOut={() => (press.value = withSpring(1, { damping: 16, stiffness: 260 }))}
       onPress={() => {

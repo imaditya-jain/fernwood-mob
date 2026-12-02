@@ -79,6 +79,7 @@ export default function CartScreen() {
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={`Decrease quantity of ${line.name}`}
+                    hitSlop={{ top: 4, bottom: 4, left: 4 }}
                     disabled={busy || line.quantity <= 1}
                     onPress={() => void setQuantity(line.id, line.quantity - 1)}
                     style={[styles.stepBtn, (busy || line.quantity <= 1) && { opacity: 0.4 }]}
@@ -91,6 +92,7 @@ export default function CartScreen() {
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel={`Increase quantity of ${line.name}`}
+                    hitSlop={{ top: 4, bottom: 4, right: 4 }}
                     disabled={busy || line.quantity >= MAX_LINE_QUANTITY}
                     onPress={() => void setQuantity(line.id, line.quantity + 1)}
                     style={[styles.stepBtn, (busy || line.quantity >= MAX_LINE_QUANTITY) && { opacity: 0.4 }]}
@@ -157,7 +159,7 @@ export default function CartScreen() {
       </ScrollView>
       <Glass tint="dark" intensity={50} style={[styles.footer, twoPane ? { width: 380, alignSelf: "flex-start", marginTop: 20, marginRight: 24 } : { marginBottom: tabSpace - 12 }]}>
         {error ? (
-          <Text accessibilityRole="alert" variant="small" style={{ color: "#f4b8a0", marginBottom: 8 }}>
+          <Text accessibilityRole="alert" variant="small" style={{ color: colors.dangerOnDark, marginBottom: 8 }}>
             {error}
           </Text>
         ) : null}

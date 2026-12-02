@@ -15,6 +15,8 @@ export const colors = {
   border: "#ddd4bb",
   white: "#ffffff",
   danger: "#b3261e",
+  /** Error text on dark (forest/glass) surfaces, where `danger` is unreadable. */
+  dangerOnDark: "#f4b8a0",
 } as const;
 
 export const radius = { sm: 8, md: 14, lg: 20, xl: 28, pill: 999 } as const;

@@ -109,7 +109,7 @@ export default function OrderScreen() {
                 const href = safeUrl(entry.url);
                 const label = [entry.company, entry.number].filter(Boolean).join(" · ") || "Track package";
                 return (
-                  <Pressable key={index} disabled={!href} onPress={() => href && void WebBrowser.openBrowserAsync(href)} style={{ paddingVertical: 8 }}>
+                  <Pressable key={index} accessibilityRole="link" accessibilityLabel={href ? `${label}, opens tracking page` : label} disabled={!href} onPress={() => href && void WebBrowser.openBrowserAsync(href)} style={{ paddingVertical: 8 }}>
                     <Text variant="body" style={{ color: href ? colors.forest : colors.muted, textDecorationLine: href ? "underline" : "none" }}>
                       {label}
                     </Text>
