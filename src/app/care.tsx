@@ -284,6 +284,40 @@ function PlantCard({ plant, now }: { plant: CarePlant; now: Date }) {
   );
 }
 
+/** One interval as the care guides state it, with their own how-to line. */
+function Frequency({ icon, label, every, how }: { icon: "water" | "nutrition"; label: string; every: number | null; how: string | null }) {
+  return (
+    <View style={styles.task}>
+      <View style={styles.freqIcon}><Ionicons name={icon} size={18} color={icon === "water" ? colors.forest : colors.clay} /></View>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text variant="eyebrow" style={{ color: colors.muted }}>{label}</Text>
+        <Text variant="body" style={{ fontFamily: fonts.bodySemibold, fontSize: 16 }}>{every ? `Every ${every} ${every === 1 ? "day" : "days"}` : "The guides don't say how often"}</Text>
+        {how ? <Text variant="small">{how}</Text> : null}
+      </View>
+    </View>
+  );
+}
+
+const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/**
+ * When the first reminder comes: the interval minus the days since it was last done (every 4 days, watered 2 days
+ * ago: in 2 days), then every interval after that. Overdue means today.
+ */
+function NextDue({ verb, every, ago }: { verb: string; every: number; ago: number | null }) {
+  if (ago === null) return <Text variant="small" style={styles.nextDue}>First {verb} reminder today, then every {every} days.</Text>;
+  const days = every - ago;
+  const today = new Date();
+  const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() + Math.max(0, days));
+  const when = days <= 0 ? (days < 0 ? "today (it's overdue)" : "today") : days === 1 ? "tomorrow" : `in ${days} days, ${DAY_NAMES[date.getDay()]} ${date.getDate()} ${MONTH_NAMES[date.getMonth()]}`;
+  return (
+    <Text variant="small" accessibilityLiveRegion="polite" style={styles.nextDue}>
+      Next {verb} {when}, then every {every} days.
+    </Text>
+  );
+}
+
 function Review({ preview, onDone, onCancel }: { preview: CarePreview; onDone: () => void; onCancel: () => void }) {
   const save = useSavePlant();
   const [nickname, setNickname] = useState("");
@@ -292,6 +326,9 @@ function Review({ preview, onDone, onCancel }: { preview: CarePreview; onDone: (
   const [wateredAgo, setWateredAgo] = useState(0);
   const [fedAgo, setFedAgo] = useState<number | null>(null);
   const [months, setMonths] = useState<number>(DEFAULT_REMIND_MONTHS);
+  /** The intervals the care pages gave (only ever set when there are sources). */
+  const found = { water: preview.schedule.waterEveryDays, feed: preview.schedule.feedEveryDays };
+  const [adjusting, setAdjusting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const sourced = preview.sources.length > 0;
   const ago = (days: number) => new Date(Date.now() - days * DAY_MS).toISOString();
@@ -349,22 +386,44 @@ function Review({ preview, onDone, onCancel }: { preview: CarePreview; onDone: (
         {preview.scientificName ? <Text variant="small" style={{ fontStyle: "italic" }}>{preview.scientificName}</Text> : null}
         {preview.summary ? <Text variant="body" style={{ fontSize: 15 }}>{preview.summary}</Text> : null}
       </View>
-      <View style={[styles.card, { gap: 16 }]}>
+      <View style={[styles.card, { gap: 14 }]}>
         <View>
-          <Text variant="title" style={{ fontSize: 19 }}>Your reminders</Text>
+          <Text variant="title" style={{ fontSize: 19 }}>What the care guides say</Text>
           <Text variant="small" style={{ marginTop: 4 }}>
-            {sourced ? "Suggested from the pages listed below. Change anything that doesn't suit your home." : "We couldn't find a trusted page for this plant, so we haven't guessed. Choose how often if you want a reminder."}
+            {sourced ? `Found on ${preview.sources.length} care ${preview.sources.length === 1 ? "page" : "pages"} (listed below).` : "We couldn't find a trusted care page for this plant, so we haven't guessed how often."}
           </Text>
         </View>
-        <Chips label="Water every" options={waterOptions} value={water} onChange={setWater} />
-        <Chips label="Feed every" options={feedOptions} value={feed} onChange={setFeed} />
-        <Chips label="Last watered" options={AGO_OPTIONS.map((o) => ({ value: o.days, label: o.label }))} value={wateredAgo} onChange={setWateredAgo} />
-        <Chips label="Last fed" options={[{ value: null as number | null, label: "Not yet" }, ...FEED_AGO_OPTIONS.map((o) => ({ value: o.days as number | null, label: o.label }))]} value={fedAgo} onChange={setFedAgo} />
-        {water || feed ? <RemindPicker months={months} onChange={setMonths} /> : null}
-        <View style={{ gap: 6 }}>
-          <Text variant="small" style={{ color: colors.text, fontFamily: fonts.bodyMedium }}>Give it a name (optional)</Text>
-          <TextInput value={nickname} onChangeText={setNickname} maxLength={60} placeholder="Living room Monstera" placeholderTextColor={colors.muted} accessibilityLabel="Give it a name" style={styles.input} />
+        <Frequency icon="water" label="Watering" every={found.water} how={preview.advice?.waterHow ?? null} />
+        <Frequency icon="nutrition" label="Feeding" every={found.feed} how={preview.advice?.feedHow ?? null} />
+        {found.water || found.feed ? (
+          <Pressable accessibilityRole="button" accessibilityState={{ expanded: adjusting }} onPress={() => setAdjusting((value) => !value)} style={[styles.link, { alignSelf: "flex-start", paddingHorizontal: 0 }]}>
+            <Text variant="small" style={{ color: colors.forest, fontFamily: fonts.bodySemibold }}>{adjusting ? "Use what the guides say" : "My plant needs something different"}</Text>
+          </Pressable>
+        ) : null}
+        {adjusting || !found.water ? <Chips label="Water every" options={waterOptions} value={water} onChange={setWater} /> : null}
+        {adjusting || !found.feed ? <Chips label="Feed every" options={feedOptions} value={feed} onChange={setFeed} /> : null}
+      </View>
+      {water || feed ? (
+        <View style={[styles.card, { gap: 16 }]}>
+          <Text variant="title" style={{ fontSize: 19 }}>When did you last look after it?</Text>
+          {water ? (
+            <View style={{ gap: 8 }}>
+              <Chips label="Last watered" options={AGO_OPTIONS.map((o) => ({ value: o.days, label: o.label }))} value={wateredAgo} onChange={setWateredAgo} />
+              <NextDue verb="watering" every={water} ago={wateredAgo} />
+            </View>
+          ) : null}
+          {feed ? (
+            <View style={{ gap: 8 }}>
+              <Chips label="Last fed" options={[{ value: null as number | null, label: "Not yet" }, ...FEED_AGO_OPTIONS.map((o) => ({ value: o.days as number | null, label: o.label }))]} value={fedAgo} onChange={setFedAgo} />
+              <NextDue verb="feed" every={feed} ago={fedAgo} />
+            </View>
+          ) : null}
+          <RemindPicker months={months} onChange={setMonths} />
         </View>
+      ) : null}
+      <View style={[styles.card, { gap: 6 }]}>
+        <Text variant="small" style={{ color: colors.text, fontFamily: fonts.bodyMedium }}>Give it a name (optional)</Text>
+        <TextInput value={nickname} onChangeText={setNickname} maxLength={60} placeholder="Living room Monstera" placeholderTextColor={colors.muted} accessibilityLabel="Give it a name" style={styles.input} />
       </View>
       {preview.advice ? (
         <View style={styles.card}>
@@ -522,6 +581,8 @@ const styles = StyleSheet.create({
   stepper: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: colors.card, borderRadius: radius.pill, padding: 4 },
   stepBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.forest, alignItems: "center", justifyContent: "center" },
   link: { minHeight: 44, minWidth: 44, paddingHorizontal: 8, alignItems: "center", justifyContent: "center" },
+  freqIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.card, alignItems: "center", justifyContent: "center" },
+  nextDue: { color: colors.forest, fontFamily: fonts.bodyMedium, backgroundColor: colors.sageLight, borderRadius: radius.md, paddingHorizontal: 12, paddingVertical: 8 },
   chipOn: { backgroundColor: colors.forest, borderColor: colors.forest },
   input: { minHeight: 48, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, paddingHorizontal: 14, fontFamily: fonts.body, fontSize: 15, color: colors.text },
   preview: { width: "100%", aspectRatio: 4 / 3, borderRadius: radius.xl, overflow: "hidden", backgroundColor: colors.sand, ...shadow.card },
