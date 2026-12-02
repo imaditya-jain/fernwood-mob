@@ -15,8 +15,9 @@ import { Loading } from "@/components/QueryState";
 import { SignInPrompt } from "@/components/SignInPrompt";
 import { Text } from "@/components/Text";
 import { useAuth } from "@/features/auth/AuthProvider";
+import { CareCalendar } from "@/features/care/CareCalendar";
 import { reminderPermission } from "@/features/care/reminders";
-import { useCarePlants, useIdentifyPlant, useMarkDone, useRemovePlant, useSavePlant } from "@/features/care/useCare";
+import { useCarePlants, useIdentifyPlant, useMarkDone, useRemovePlant, useSavePlant, useUpdatePlant } from "@/features/care/useCare";
 import { ApiError } from "@/lib/api";
 import {
   AGO_OPTIONS,
@@ -24,9 +25,16 @@ import {
   COMMON_WATER_DAYS,
   type CarePlant,
   type CarePreview,
+  CUSTOM_MONTHS,
+  DEFAULT_REMIND_MONTHS,
   dueState,
   dueText,
+  FEED_AGO_OPTIONS,
   MAX_CARE_PLANTS,
+  plantTasks,
+  REMIND_PRESETS,
+  remindUntilFrom,
+  shortDate,
 } from "@/lib/plant-care";
 import { pickPhoto, shrinkPhoto } from "@/lib/pickPhoto";
 import { pullRefreshControl, usePullRefresh } from "@/lib/usePullRefresh";
@@ -122,6 +130,82 @@ function Products({ products }: { products: CarePlant["products"] }) {
   );
 }
 
+const CUSTOM = -1;
+
+/** "Remind me for": 3 months, 6 months, 1 year or a custom number of months, with the resulting end date. */
+function RemindPicker({ months, onChange }: { months: number; onChange: (months: number) => void }) {
+  const [custom, setCustom] = useState(() => !REMIND_PRESETS.some((preset) => preset.months === months));
+  const options = [...REMIND_PRESETS.map((preset) => ({ value: preset.months as number, label: preset.label })), { value: CUSTOM, label: "Custom" }];
+  const step = (by: number) => onChange(Math.min(CUSTOM_MONTHS.max, Math.max(CUSTOM_MONTHS.min, months + by)));
+  return (
+    <View style={{ gap: 10 }}>
+      <Chips
+        label="Remind me for"
+        options={options}
+        value={custom ? CUSTOM : months}
+        onChange={(value) => {
+          setCustom(value === CUSTOM);
+          if (value !== CUSTOM) onChange(value);
+        }}
+      />
+      {custom ? (
+        <View style={styles.stepper}>
+          <Pressable accessibilityRole="button" accessibilityLabel="One month less" disabled={months <= CUSTOM_MONTHS.min} onPress={() => step(-1)} style={[styles.stepBtn, months <= CUSTOM_MONTHS.min && { opacity: 0.35 }]}>
+            <Ionicons name="remove" size={20} color={colors.cream} />
+          </Pressable>
+          <Text variant="body" accessibilityRole="adjustable" accessibilityValue={{ text: `${months} months` }} accessibilityActions={[{ name: "increment" }, { name: "decrement" }]} onAccessibilityAction={(event) => step(event.nativeEvent.actionName === "increment" ? 1 : -1)} style={{ flex: 1, textAlign: "center", fontFamily: fonts.bodySemibold }}>
+            {months} {months === 1 ? "month" : "months"}
+          </Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="One month more" disabled={months >= CUSTOM_MONTHS.max} onPress={() => step(1)} style={[styles.stepBtn, months >= CUSTOM_MONTHS.max && { opacity: 0.35 }]}>
+            <Ionicons name="add" size={20} color={colors.cream} />
+          </Pressable>
+        </View>
+      ) : null}
+      <Text variant="small">Reminders until {shortDate(remindUntilFrom(new Date(), months))}</Text>
+    </View>
+  );
+}
+
+/** How long a saved plant's reminders run, with a way to change (or renew) the period. */
+function ReminderPeriod({ plant, now }: { plant: CarePlant; now: Date }) {
+  const update = useUpdatePlant();
+  const [editing, setEditing] = useState(false);
+  const [months, setMonths] = useState(DEFAULT_REMIND_MONTHS);
+  const until = plant.remindUntil ? new Date(plant.remindUntil) : null;
+  const ended = until !== null && until.getTime() < now.getTime();
+  const name = plant.nickname || plant.commonName;
+
+  if (editing) {
+    return (
+      <View style={[styles.task, { flexDirection: "column", alignItems: "stretch", gap: 12 }]}>
+        <RemindPicker months={months} onChange={setMonths} />
+        {update.isError ? <Text accessibilityRole="alert" variant="small" style={{ color: colors.danger }}>{friendly(update.error)}</Text> : null}
+        <View style={{ flexDirection: "row", gap: 10 }}>
+          <View style={{ flex: 1 }}><Button label="Cancel" variant="outline" onPress={() => { update.reset(); setEditing(false); }} /></View>
+          <View style={{ flex: 1 }}>
+            <Button
+              label="Save"
+              loading={update.isPending}
+              onPress={() => update.mutate({ id: plant.id, remindUntil: remindUntilFrom(new Date(), months).toISOString() }, { onSuccess: () => setEditing(false) })}
+            />
+          </View>
+        </View>
+      </View>
+    );
+  }
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+      <Ionicons name={ended ? "notifications-off-outline" : "calendar-outline"} size={16} color={ended ? colors.danger : colors.muted} />
+      <Text variant="small" style={{ flex: 1, color: ended ? colors.danger : colors.muted }}>
+        {until ? `${ended ? "Reminders ended" : "Reminders until"} ${shortDate(until)}` : "Reminders keep going"}
+      </Text>
+      <Pressable accessibilityRole="button" accessibilityLabel={`${ended ? "Renew" : "Change"} reminders for ${name}`} onPress={() => setEditing(true)} style={styles.link}>
+        <Text variant="small" style={{ color: colors.forest, fontFamily: fonts.bodySemibold }}>{ended ? "Renew" : "Change"}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
 function Task({ label, due, every, busy, onDone, doneLabel, now }: { label: string; due: string | null; every: number | null; busy: boolean; onDone: () => void; doneLabel: string; now: Date }) {
   const date = due ? new Date(due) : null;
   const state = dueState(date, now);
@@ -178,6 +262,7 @@ function PlantCard({ plant, now }: { plant: CarePlant; now: Date }) {
       <View style={{ gap: 10, marginTop: 12 }}>
         <Task label="Water" due={plant.nextWater} every={plant.waterEveryDays} busy={mark.isPending} now={now} doneLabel={`Mark ${name} as watered`} onDone={() => done("watered")} />
         {plant.feedEveryDays ? <Task label="Feed" due={plant.nextFeed} every={plant.feedEveryDays} busy={mark.isPending} now={now} doneLabel={`Mark ${name} as fed`} onDone={() => done("fed")} /> : null}
+        {plantTasks(plant).length > 0 ? <ReminderPeriod plant={plant} now={now} /> : null}
       </View>
       {mark.isError ? <Text accessibilityRole="alert" variant="small" style={{ color: colors.danger, marginTop: 8 }}>{friendly(mark.error)}</Text> : null}
       {plant.advice || plant.products.length > 0 ? (
@@ -206,6 +291,7 @@ function Review({ preview, onDone, onCancel }: { preview: CarePreview; onDone: (
   const [feed, setFeed] = useState<number | null>(preview.schedule.feedEveryDays);
   const [wateredAgo, setWateredAgo] = useState(0);
   const [fedAgo, setFedAgo] = useState<number | null>(null);
+  const [months, setMonths] = useState<number>(DEFAULT_REMIND_MONTHS);
   const [error, setError] = useState<string | null>(null);
   const sourced = preview.sources.length > 0;
   const ago = (days: number) => new Date(Date.now() - days * DAY_MS).toISOString();
@@ -232,6 +318,7 @@ function Review({ preview, onDone, onCancel }: { preview: CarePreview; onDone: (
         feedEveryDays: feed,
         lastWatered: ago(wateredAgo),
         lastFed: fedAgo === null ? null : ago(fedAgo),
+        remindUntil: water || feed ? remindUntilFrom(new Date(), months).toISOString() : null,
         sources: preview.sources,
         productHandles: preview.products.map(({ product, reason }) => ({ handle: product.slug, reason })),
       },
@@ -272,7 +359,8 @@ function Review({ preview, onDone, onCancel }: { preview: CarePreview; onDone: (
         <Chips label="Water every" options={waterOptions} value={water} onChange={setWater} />
         <Chips label="Feed every" options={feedOptions} value={feed} onChange={setFeed} />
         <Chips label="Last watered" options={AGO_OPTIONS.map((o) => ({ value: o.days, label: o.label }))} value={wateredAgo} onChange={setWateredAgo} />
-        <Chips label="Last fed" options={[{ value: null as number | null, label: "Not yet" }, ...AGO_OPTIONS.map((o) => ({ value: o.days as number | null, label: o.label }))]} value={fedAgo} onChange={setFedAgo} />
+        <Chips label="Last fed" options={[{ value: null as number | null, label: "Not yet" }, ...FEED_AGO_OPTIONS.map((o) => ({ value: o.days as number | null, label: o.label }))]} value={fedAgo} onChange={setFedAgo} />
+        {water || feed ? <RemindPicker months={months} onChange={setMonths} /> : null}
         <View style={{ gap: 6 }}>
           <Text variant="small" style={{ color: colors.text, fontFamily: fonts.bodyMedium }}>Give it a name (optional)</Text>
           <TextInput value={nickname} onChangeText={setNickname} maxLength={60} placeholder="Living room Monstera" placeholderTextColor={colors.muted} accessibilityLabel="Give it a name" style={styles.input} />
@@ -403,7 +491,10 @@ export default function CareScreen() {
                 <Text variant="small" style={{ textAlign: "center" }}>We&apos;ll recognise it, find out how it likes to be looked after and remind you when it needs water or food.</Text>
               </View>
             ) : (
-              items.map((plant) => <PlantCard key={plant.id} plant={plant} now={now} />)
+              <>
+                {items.some((plant) => plantTasks(plant).length > 0) ? <CareCalendar plants={items} now={now} /> : null}
+                {items.map((plant) => <PlantCard key={plant.id} plant={plant} now={now} />)}
+              </>
             )}
             {items.length < MAX_CARE_PLANTS ? <Button label="Add a plant" onPress={() => setAdding(true)} /> : null}
             <View style={[styles.card, { backgroundColor: colors.forestDeep, gap: 8 }]}>
@@ -428,6 +519,9 @@ const styles = StyleSheet.create({
   done: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: 16, borderRadius: radius.pill, backgroundColor: colors.forest },
   expand: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 48 },
   chip: { minHeight: 44, paddingHorizontal: 14, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, alignItems: "center", justifyContent: "center" },
+  stepper: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: colors.card, borderRadius: radius.pill, padding: 4 },
+  stepBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.forest, alignItems: "center", justifyContent: "center" },
+  link: { minHeight: 44, minWidth: 44, paddingHorizontal: 8, alignItems: "center", justifyContent: "center" },
   chipOn: { backgroundColor: colors.forest, borderColor: colors.forest },
   input: { minHeight: 48, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, paddingHorizontal: 14, fontFamily: fonts.body, fontSize: 15, color: colors.text },
   preview: { width: "100%", aspectRatio: 4 / 3, borderRadius: radius.xl, overflow: "hidden", backgroundColor: colors.sand, ...shadow.card },

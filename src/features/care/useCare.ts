@@ -28,6 +28,17 @@ export function useMarkDone() {
   });
 }
 
+/** Changes a plant's settings (for now: how long its reminders run). */
+export function useUpdatePlant() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { id: string; remindUntil: string | null }) =>
+      apiRequest<CarePlant>(`/api/care/plants/${input.id}`, { method: "PATCH", json: { remindUntil: input.remindUntil } }),
+    onSuccess: (plant) =>
+      client.setQueryData<CarePlant[]>(KEY, (items) => (items ?? []).map((item) => (item.id === plant.id ? plant : item))),
+  });
+}
+
 export function useRemovePlant() {
   const client = useQueryClient();
   return useMutation({
@@ -45,6 +56,8 @@ export type SavePlantInput = {
   feedEveryDays: number | null;
   lastWatered: string;
   lastFed: string | null;
+  /** End of the reminder period (ISO), or `null` for no end. */
+  remindUntil: string | null;
   sources: CarePreview["sources"];
   productHandles: { handle: string; reason: string }[];
 };
